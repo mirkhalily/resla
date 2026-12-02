@@ -7,9 +7,13 @@
 return [
     // ---------- عمومی ----------
     'app_name'       => 'سامانه معرفی نامه دانشگاه',
-	'app_url'  => ((isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on') ? "https" : "http") 
+    'app_url'  => ((isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on') ? "https" : "http") 
                   . "://" . ($_SERVER['HTTP_HOST'] ?? 'localhost'),    'timezone'       => 'Asia/Tehran',
     'locale'         => 'fa',
+
+    // نمایش جزئیات خطا به کاربر — در محیط عملیاتی همیشه false نگه دارید.
+    // (جزئیات خطاها همیشه در storage/logs/app.log ثبت می‌شود)
+    'app_debug'      => false,
 
     // ---------- امنیت ----------
     'session_name'           => 'referral_session',
@@ -37,5 +41,5 @@ return [
     'storage_path'  => __DIR__ . '/../storage',
     'uploads_path'  => __DIR__ . '/../uploads',
     'logs_path'     => __DIR__ . '/../storage/logs',
-    'fonts_path'    => __DIR__ . '/assets/fonts',
+    'fonts_path'    => __DIR__ . '/../assets/fonts',
 ];

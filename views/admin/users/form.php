@@ -210,5 +210,26 @@ $groups = [
             btn.textContent = allChecked ? 'انتخاب همه' : 'لغو همه';
         });
     });
+
+    // ⚡ مجوزهای ضمنی: با انتخاب مجوز عملیاتی، مجوز «مشاهده»ی همان بخش خودکار انتخاب می‌شود
+    var implies = {
+        'employees.edit': 'employees.view', 'employees.import': 'employees.view',
+        'restaurants.manage': 'restaurants.view', 'restaurants.import': 'restaurants.view',
+        'letters.issue': 'letters.view', 'letters.edit': 'letters.view',
+        'letters.delete': 'letters.view', 'letters.print': 'letters.view',
+        'consumptions.edit': 'consumptions.view', 'consumptions.delete': 'consumptions.view',
+        'finance.create': 'finance.view', 'finance.edit': 'finance.view',
+        'finance.delete': 'finance.view', 'finance.send': 'finance.view',
+        'users.manage': 'users.view'
+    };
+    document.querySelectorAll('.perm-checkbox').forEach(function (cb) {
+        cb.addEventListener('change', function () {
+            if (!cb.checked) return;
+            var base = implies[cb.value];
+            if (!base) return;
+            var baseEl = document.getElementById('perm-' + base.replace('.', '-'));
+            if (baseEl && !baseEl.checked) baseEl.checked = true;
+        });
+    });
 })();
 </script>

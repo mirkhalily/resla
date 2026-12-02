@@ -1,0 +1,18 @@
+# ─── فایل‌های حساس و تنظیمات محیط ───
+.env
+.env.*
+/config/database.php
+
+# ─── فایل‌های زمان اجرا (لاگ، موقت، آپلودی) ───
+/storage/logs/*
+/storage/tmp/*
+/uploads/*
+!/storage/logs/.gitkeep
+!/storage/tmp/.gitkeep
+!/uploads/.gitkeep
+
+# ─── لاگ‌ها و فایل‌های سیستمی ───
+*.log
+*.sql.gz
+.DS_Store
+Thumbs.db

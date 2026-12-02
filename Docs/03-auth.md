@@ -84,6 +84,21 @@ POST /login
 'user'    => [],
 ```
 
+### مجوزهای ضمنی ⚡
+
+هر مجوز عملیاتی، مجوز «مشاهده»ی همان بخش را نیز به‌طور خودکار به همراه دارد:
+
+| اگر داشته باشید | به‌طور ضمنی دارید |
+|---|---|
+| `employees.edit` / `employees.import` | `employees.view` |
+| `restaurants.manage` / `restaurants.import` | `restaurants.view` |
+| `letters.issue` / `letters.edit` / `letters.delete` / `letters.print` | `letters.view` |
+| `consumptions.edit` / `consumptions.delete` | `consumptions.view` |
+| `finance.create` / `finance.edit` / `finance.delete` / `finance.send` | `finance.view` |
+| `users.manage` | `users.view` |
+
+این گسترش در `Auth::expandImplied()` انجام می‌شود و هم هنگام بررسی (`Auth::can`) و هم هنگام ذخیرهٔ فرم کاربر اعمال می‌شود.
+
 ### نحوه‌ی بررسی
 
 ```php

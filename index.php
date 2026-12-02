@@ -7,17 +7,30 @@
 declare(strict_types=1);
 
 // ═══════════════════════════════════════════════════════
-// ۱) خطاها — همیشه روشن برای دیباگ
+// ۱) خطاها — فقط در لاگ؛ جزئیات با app_debug=true در config
 // ═══════════════════════════════════════════════════════
 error_reporting(E_ALL);
-ini_set('display_errors', '1');
-ini_set('display_startup_errors', '1');
+ini_set('display_errors', '0');
+ini_set('display_startup_errors', '0');
+ini_set('log_errors', '1');
 date_default_timezone_set('Asia/Tehran');
 
 // ═══════════════════════════════════════════════════════
-// ۲) نمایش خطا (مستقل از ini)
+// ۲) نمایش خطا (مستقل از ini) — جزئیات فقط در حالت debug
 // ═══════════════════════════════════════════════════════
 $showError = function (string $title, string $message, ?string $file = null, ?int $line = null, ?string $trace = null) {
+    // همیشه جزئیات در لاگ ثبت می‌شود
+    error_log("[$title] $message" . ($file ? " ($file:$line)" : ''));
+
+    // نمایش جزئیات به کاربر فقط در حالت debug
+    $debug = function_exists('cfg') ? (bool) cfg('app_debug', false) : false;
+    if (!$debug) {
+        $message = 'خطای داخلی سرور رخ داد. جزئیات در فایل لاگ ثبت شد.';
+        $file = null;
+        $line = null;
+        $trace = null;
+    }
+
     if (!headers_sent()) {
         http_response_code(500);
         header('Content-Type: text/html; charset=utf-8');

@@ -11,7 +11,7 @@ DirectoryIndex index.php
 </FilesMatch>
 
 # ---------- ۲) مسدودسازی دایرکتوری‌های حساس ----------
-RedirectMatch 403 ^/(config|src|routes|views|database|storage)(/|$)
+RedirectMatch 403 ^/(config|src|routes|views|database|storage|scripts|vendor|Docs)(/|$)
 
 # ---------- ۳) مسیریابی ----------
 <IfModule mod_rewrite.c>

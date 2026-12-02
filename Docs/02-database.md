@@ -259,15 +259,34 @@ CHECK (id = 1) ON settings
 
 ## مایگریشن‌ها
 
+### نصب تازه
+
+`database/schema.sql` اسکیمای کامل و به‌روز (نسخهٔ 1.0.x) را می‌سازد؛ نیازی به migrationها نیست:
+
 ```bash
-docker compose exec -T db psql -U prk -d prk < database/schema.sql
-docker compose exec -T db psql -U prk -d prk < database/seed.sql
-docker compose exec -T db psql -U prk -d prk < database/migration_user_permissions.sql
-docker compose exec -T db psql -U prk -d prk < database/migration_letter_validity.sql
-docker compose exec -T db psql -U prk -d prk < database/migration_letter_settings.sql
-docker compose exec -T db psql -U prk -d prk < database/migration_personnel_code.sql
-docker compose exec -T db psql -U prk -d prk < database/migration_letter_personnel_code.sql
-docker compose exec -T db psql -U prk -d prk < database/migration_periods.sql
-docker compose exec -T db psql -U prk -d prk < database/migration_employee_extra.sql
-docker compose exec -T db psql -U prk -d prk < database/migration_reprints.sql
+psql -U <user> -d <db> -f database/schema.sql
+psql -U <user> -d <db> -f database/seed.sql
+```
+
+### ارتقای دیتابیس قدیمی
+
+همه‌ی migrationها **idempotent** هستند (با `IF NOT EXISTS`) و می‌توان آن‌ها را چند بار اجرا کرد. ترتیب اجرا:
+
+```bash
+psql -U <user> -d <db> -f database/migration_user_permissions.sql      # users.permissions
+psql -U <user> -d <db> -f database/migration_2fa.sql                    # users.two_factor_*
+psql -U <user> -d <db> -f database/migration_letter_settings.sql       # settings.letter_*
+psql -U <user> -d <db> -f database/migration_letter_validity.sql       # settings.letter_validity_*
+psql -U <user> -d <db> -f database/migration_personnel_code.sql        # employees.personnel_code
+psql -U <user> -d <db> -f database/migration_letter_personnel_code.sql # snapshot کد پرسنلی در نامه/دستهٔ مالی
+psql -U <user> -d <db> -f database/migration_employee_extra.sql        # employees.workplace/cooperation_type
+psql -U <user> -d <db> -f database/migration_add_gender.sql            # employees.gender + gender_snapshot
+psql -U <user> -d <db> -f database/migration_periods.sql               # جدول periods + referral_letters.period_id
+psql -U <user> -d <db> -f database/migration_reprints.sql              # جدول letter_reprints
+```
+
+در محیط Docker:
+
+```bash
+docker compose exec -T db psql -U prk -d prk < database/migration_xxx.sql
 ```

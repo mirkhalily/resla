@@ -1,6 +1,10 @@
 -- ═══════════════════════════════════════════════════════
--- سامانه معرفی‌نامه — Schema کامل PostgreSQL
+-- سامانه معرفی‌نامه — Schema کامل PostgreSQL (نسخهٔ 1.0.x)
 -- اجرا: psql -U username -d database -f schema.sql
+--
+-- ⚠️ برای دیتابیس‌های قدیمی‌تر از این نسخه، به‌جای اجرای دوبارهٔ
+--    این فایل، migrationهای database/migration_*.sql را به ترتیب
+--    فهرست‌شده در Docs/02-database.md اجرا کنید (همگی idempotent هستند).
 -- ═══════════════════════════════════════════════════════
 
 BEGIN;
@@ -16,7 +20,11 @@ CREATE TABLE IF NOT EXISTS users (
     password        VARCHAR(255) NOT NULL,
     role            VARCHAR(20) NOT NULL DEFAULT 'user'
                     CHECK (role IN ('admin','hr','finance','user')),
+    permissions     JSONB NOT NULL DEFAULT '[]'::jsonb,
     is_active       BOOLEAN NOT NULL DEFAULT TRUE,
+    two_factor_secret         TEXT,
+    two_factor_enabled        BOOLEAN NOT NULL DEFAULT FALSE,
+    two_factor_recovery_codes TEXT,
     last_login_at   TIMESTAMPTZ,
     last_login_ip   INET,
     failed_attempts SMALLINT NOT NULL DEFAULT 0,
@@ -38,6 +46,29 @@ CREATE TABLE IF NOT EXISTS settings (
     letter_serial_prefix        VARCHAR(20) NOT NULL DEFAULT '',
     last_serial_year            SMALLINT NOT NULL DEFAULT 0,
     last_serial_number          INTEGER NOT NULL DEFAULT 0,
+
+    -- قالب چاپ نامه
+    letter_logo_path            VARCHAR(255),
+    letter_org_line1            VARCHAR(255) NOT NULL DEFAULT '',
+    letter_org_line2            VARCHAR(255) NOT NULL DEFAULT '',
+    letter_bismillah            VARCHAR(255) NOT NULL DEFAULT 'بسمه تعالی',
+    letter_greeting             VARCHAR(255) NOT NULL DEFAULT 'مدیریت محترم رستوران',
+    letter_salaam               VARCHAR(255) NOT NULL DEFAULT 'سلام علیکم',
+    letter_body_template        TEXT NOT NULL DEFAULT '',
+    letter_notes                TEXT NOT NULL DEFAULT '',
+    letter_signature_name       VARCHAR(255) NOT NULL DEFAULT '',
+    letter_signature_title      VARCHAR(255) NOT NULL DEFAULT '',
+    letter_signature_org        VARCHAR(255) NOT NULL DEFAULT '',
+    letter_footer_address       VARCHAR(255) NOT NULL DEFAULT '',
+    letter_footer_phone         VARCHAR(30)  NOT NULL DEFAULT '',
+    letter_footer_website       VARCHAR(255) NOT NULL DEFAULT '',
+    letter_footer_email         VARCHAR(255) NOT NULL DEFAULT '',
+
+    -- مدت اعتبار نامه
+    letter_validity_enabled     BOOLEAN NOT NULL DEFAULT TRUE,
+    letter_validity_days        INTEGER NOT NULL DEFAULT 15
+                                CHECK (letter_validity_days BETWEEN 0 AND 365),
+
     updated_by                  BIGINT REFERENCES users(id) ON DELETE SET NULL,
     updated_at                  TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
@@ -60,38 +91,65 @@ CREATE INDEX IF NOT EXISTS idx_restaurants_active ON restaurants(is_active) WHER
 
 -- ---------- ۴) پرسنل ----------
 CREATE TABLE IF NOT EXISTS employees (
-    id            BIGSERIAL PRIMARY KEY,
-    first_name    VARCHAR(100) NOT NULL,
-    last_name     VARCHAR(100) NOT NULL,
-    national_id   VARCHAR(10) UNIQUE NOT NULL,
-    family_count  SMALLINT NOT NULL DEFAULT 0 CHECK (family_count >= 0),
-    department    VARCHAR(255),
-    position      VARCHAR(255),
-    phone         VARCHAR(30),
-    hire_date     DATE,
-    is_active     BOOLEAN NOT NULL DEFAULT TRUE,
-    created_by    BIGINT REFERENCES users(id) ON DELETE SET NULL,
-    updated_by    BIGINT REFERENCES users(id) ON DELETE SET NULL,
-    created_at    TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-    updated_at    TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-    deleted_at    TIMESTAMPTZ
+    id              BIGSERIAL PRIMARY KEY,
+    gender          VARCHAR(10) CHECK (gender IS NULL OR gender IN ('male','female')),
+    first_name      VARCHAR(100) NOT NULL,
+    last_name       VARCHAR(100) NOT NULL,
+    national_id     VARCHAR(10) UNIQUE NOT NULL,
+    personnel_code  VARCHAR(30),
+    family_count    SMALLINT NOT NULL DEFAULT 1 CHECK (family_count >= 1),
+    phone           VARCHAR(30),
+    workplace       VARCHAR(255),
+    cooperation_type VARCHAR(100),
+    department      VARCHAR(255),
+    position        VARCHAR(255),
+    hire_date       DATE,
+    is_active       BOOLEAN NOT NULL DEFAULT TRUE,
+    created_by      BIGINT REFERENCES users(id) ON DELETE SET NULL,
+    updated_by      BIGINT REFERENCES users(id) ON DELETE SET NULL,
+    created_at      TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    updated_at      TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    deleted_at      TIMESTAMPTZ
 );
 CREATE INDEX IF NOT EXISTS idx_employees_nid ON employees(national_id);
 CREATE INDEX IF NOT EXISTS idx_employees_name ON employees(last_name, first_name);
 CREATE INDEX IF NOT EXISTS idx_employees_active ON employees(is_active) WHERE deleted_at IS NULL;
+CREATE INDEX IF NOT EXISTS idx_employees_gender ON employees(gender)
+    WHERE gender IS NOT NULL AND deleted_at IS NULL;
 
--- ---------- ۵) معرفی‌نامه‌ها ----------
+-- ---------- ۵) دوره‌ها ----------
+-- قانون: هیچ دو دوره‌ی فعال (is_enabled) نباید تداخل داشته باشند (در سطح Application).
+CREATE TABLE IF NOT EXISTS periods (
+    id                BIGSERIAL PRIMARY KEY,
+    title             VARCHAR(255) NOT NULL,
+    start_date        DATE NOT NULL,
+    end_date          DATE NOT NULL,
+    amount_per_person BIGINT NOT NULL DEFAULT 0,
+    is_enabled        BOOLEAN NOT NULL DEFAULT TRUE,
+    created_by        BIGINT REFERENCES users(id) ON DELETE SET NULL,
+    updated_by        BIGINT REFERENCES users(id) ON DELETE SET NULL,
+    created_at        TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    updated_at        TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    CONSTRAINT chk_period_dates CHECK (end_date >= start_date)
+);
+CREATE INDEX IF NOT EXISTS idx_periods_active ON periods(is_enabled, start_date, end_date);
+
+-- ---------- ۶) معرفی‌نامه‌ها ----------
 CREATE TABLE IF NOT EXISTS referral_letters (
     id                          BIGSERIAL PRIMARY KEY,
     letter_number               VARCHAR(50) UNIQUE NOT NULL,
     employee_id                 BIGINT NOT NULL REFERENCES employees(id),
     restaurant_id               BIGINT NOT NULL REFERENCES restaurants(id),
+    period_id                   BIGINT REFERENCES periods(id),
     issued_by                   BIGINT REFERENCES users(id) ON DELETE SET NULL,
     issue_date                  TIMESTAMPTZ NOT NULL DEFAULT NOW(),
 
     -- Snapshots (لحظه‌ای)
     employee_name_snapshot      VARCHAR(255) NOT NULL,
     national_id_snapshot        VARCHAR(10) NOT NULL,
+    personnel_code_snapshot     VARCHAR(30),
+    gender_snapshot             VARCHAR(10)
+                                CHECK (gender_snapshot IS NULL OR gender_snapshot IN ('male','female')),
     family_count_snapshot       SMALLINT NOT NULL,
     amount_per_person_snapshot  BIGINT NOT NULL,
     total_amount_snapshot       BIGINT NOT NULL,
@@ -111,8 +169,9 @@ CREATE TABLE IF NOT EXISTS referral_letters (
 CREATE INDEX IF NOT EXISTS idx_letters_emp_date ON referral_letters(employee_id, issue_date);
 CREATE INDEX IF NOT EXISTS idx_letters_status ON referral_letters(status);
 CREATE INDEX IF NOT EXISTS idx_letters_number ON referral_letters(letter_number);
+CREATE INDEX IF NOT EXISTS idx_letters_period ON referral_letters(period_id) WHERE period_id IS NOT NULL;
 
--- ---------- ۶) ثبت استفاده ----------
+-- ---------- ۷) ثبت استفاده ----------
 CREATE TABLE IF NOT EXISTS consumption_records (
     id                     BIGSERIAL PRIMARY KEY,
     referral_letter_id     BIGINT UNIQUE NOT NULL REFERENCES referral_letters(id),
@@ -134,7 +193,7 @@ CREATE INDEX IF NOT EXISTS idx_cons_rest ON consumption_records(restaurant_id);
 CREATE INDEX IF NOT EXISTS idx_cons_date ON consumption_records(visit_date);
 CREATE INDEX IF NOT EXISTS idx_cons_status ON consumption_records(status);
 
--- ---------- ۷) دسته‌های مالی ----------
+-- ---------- ۸) دسته‌های مالی ----------
 CREATE TABLE IF NOT EXISTS finance_batches (
     id                    BIGSERIAL PRIMARY KEY,
     batch_number          VARCHAR(50) UNIQUE NOT NULL,
@@ -162,12 +221,23 @@ CREATE TABLE IF NOT EXISTS finance_batch_items (
     amount_snapshot          BIGINT NOT NULL,
     employee_name_snapshot   VARCHAR(255),
     national_id_snapshot     VARCHAR(10),
+    personnel_code_snapshot  VARCHAR(30),
     restaurant_name_snapshot VARCHAR(255),
     created_at               TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 CREATE INDEX IF NOT EXISTS idx_batch_items_batch ON finance_batch_items(finance_batch_id);
 
--- ---------- ۸) Audit Log ----------
+-- ---------- ۹) چاپ مجدد نامه ----------
+CREATE TABLE IF NOT EXISTS letter_reprints (
+    id                BIGSERIAL PRIMARY KEY,
+    referral_letter_id BIGINT NOT NULL REFERENCES referral_letters(id) ON DELETE CASCADE,
+    reprinted_by      BIGINT REFERENCES users(id) ON DELETE SET NULL,
+    reprinted_at      TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    reason            TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_letter_reprints_letter ON letter_reprints(referral_letter_id);
+
+-- ---------- ۱۰) Audit Log ----------
 CREATE TABLE IF NOT EXISTS audit_logs (
     id            BIGSERIAL PRIMARY KEY,
     actor_id      BIGINT REFERENCES users(id) ON DELETE SET NULL,
@@ -187,7 +257,7 @@ CREATE INDEX IF NOT EXISTS idx_audit_actor ON audit_logs(actor_id, created_at);
 CREATE INDEX IF NOT EXISTS idx_audit_entity ON audit_logs(entity_type, entity_id);
 CREATE INDEX IF NOT EXISTS idx_audit_action ON audit_logs(action, created_at);
 
--- ---------- ۹) Login Attempts ----------
+-- ---------- ۱۱) Login Attempts ----------
 CREATE TABLE IF NOT EXISTS login_attempts (
     id            BIGSERIAL PRIMARY KEY,
     username      VARCHAR(100) NOT NULL,
@@ -199,7 +269,7 @@ CREATE TABLE IF NOT EXISTS login_attempts (
 CREATE INDEX IF NOT EXISTS idx_login_username ON login_attempts(username, attempted_at);
 CREATE INDEX IF NOT EXISTS idx_login_ip ON login_attempts(ip, attempted_at);
 
--- ---------- ۱۰) Import Logs ----------
+-- ---------- ۱۲) Import Logs ----------
 CREATE TABLE IF NOT EXISTS import_logs (
     id              BIGSERIAL PRIMARY KEY,
     imported_by     BIGINT REFERENCES users(id) ON DELETE SET NULL,

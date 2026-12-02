@@ -45,6 +45,19 @@ class Auth
         'tools.manage'        => 'ابزارهای سیستم (بکاپ، پاک‌سازی)',
     ];
 
+    /**
+     * مجوزهای ضمنی: هر مجوز عملیاتی، مجوز «مشاهده»ی همان بخش را نیز به همراه دارد.
+     * مثال: employees.edit بدون employees.view بی‌معنی است (کاربر به لیست دسترسی ندارد).
+     */
+    public const PERMISSION_IMPLIES = [
+        'employees.view'    => ['employees.edit', 'employees.import'],
+        'restaurants.view'  => ['restaurants.manage', 'restaurants.import'],
+        'letters.view'      => ['letters.issue', 'letters.edit', 'letters.delete', 'letters.print'],
+        'consumptions.view' => ['consumptions.edit', 'consumptions.delete'],
+        'finance.view'      => ['finance.create', 'finance.edit', 'finance.delete', 'finance.send'],
+        'users.view'        => ['users.manage'],
+    ];
+
     public const ROLE_DEFAULTS = [
         'admin' => ['*'],
         'hr' => [
@@ -155,6 +168,20 @@ class Auth
     }
 
     /**
+     * گسترش مجوزهای ضمنی — اگر مجوز عملیاتی داشته باشید،
+     * مجوز مشاهدهی همان بخش به‌طور خودکار اضافه می‌شود.
+     */
+    public static function expandImplied(array $permissions): array
+    {
+        foreach (self::PERMISSION_IMPLIES as $base => $actions) {
+            if (!in_array($base, $permissions, true) && array_intersect($actions, $permissions)) {
+                $permissions[] = $base;
+            }
+        }
+        return $permissions;
+    }
+
+    /**
      * بررسی مجوز
      */
     public static function can(string $permission): bool
@@ -168,15 +195,14 @@ class Auth
         // admin → همه
         if (in_array('*', $defaults, true)) return true;
 
-        // پیش‌فرض نقش
-        if (in_array($permission, $defaults, true)) return true;
-
         // مجوزهای اضافی کاربر
         $raw = $u['permissions'] ?? '[]';
         $extra = is_array($raw) ? $raw : (json_decode((string) $raw, true) ?: []);
-        if (in_array($permission, $extra, true)) return true;
 
-        return false;
+        // پیش‌فرض نقش + مجوزهای اضافی + مجوزهای ضمنی
+        $held = self::expandImplied(array_merge($defaults, $extra));
+
+        return in_array($permission, $held, true);
     }
 
     public static function canAny(array $permissions): bool
@@ -206,7 +232,7 @@ class Auth
         $raw = $u['permissions'] ?? '[]';
         $extra = is_array($raw) ? $raw : (json_decode((string) $raw, true) ?: []);
 
-        return array_values(array_unique(array_merge($defaults, $extra)));
+        return array_values(self::expandImplied(array_unique(array_merge($defaults, $extra))));
     }
 
     public static function logout(): void

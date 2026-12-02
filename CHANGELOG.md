@@ -8,6 +8,24 @@
 
 ---
 
+## [1.0.1] — ۲۰۲۶/۱۲/۰۲
+
+**رفع ایرادهای حیاتی نصب، دسترسی‌ها و امنیت.**
+
+### رفع
+- **دسترسی کاربران:** مجوزهای عملیاتی اکنون به‌طور ضمنی مجوز «مشاهده»ی همان بخش را نیز به همراه دارند (مثلاً `employees.edit` ⇒ `employees.view`)؛ پیش‌ازاین، دادن مجوز «ویرایش کارکنان» بدون «مشاهده کارکنان» عملاً بی‌اثر بود چون لیست و منوی کارکنان قفل می‌ماند. هم در سطح `Auth::can()` و هم هنگام ذخیرهٔ فرم کاربر اعمال می‌شود — ردیف‌های قبلی نیز بدون نیاز به ذخیرهٔ دوباره درست کار می‌کنند.
+- **اسکیمای دیتابیس:** `database/schema.sql` کامل شد — جدول‌های `periods` و `letter_reprints` و ستون‌های `users.permissions`، `users.two_factor_*`، `employees.personnel_code/workplace/cooperation_type/gender`، `referral_letters.period_id/personnel_code_snapshot/gender_snapshot`، `finance_batch_items.personnel_code_snapshot` و ستون‌های کامل قالب `settings.letter_*` اضافه شدند. نصب تازه اکنون بدون خطای SQL کار می‌کند.
+- **migrationهای جاافتاده:** هفت فایل migration که مستندات به آن‌ها ارجاع می‌داد ولی در مخزن نبودند ساخته شدند (`migration_user_permissions`, `migration_letter_settings`, `migration_personnel_code`, `migration_letter_personnel_code`, `migration_periods`, `migration_employee_extra`, `migration_reprints`) — همگی idempotent؛ فهرست [`Docs/02-database.md`](Docs/02-database.md) نیز به‌روزرسانی شد.
+- **صفحهٔ ابزارهای سیستم:** نمای `views/admin/tools.php` (و `log-viewer.php`) ساخته شد — تاکنون مسیر `/admin/tools` خطای ۵۰۰ می‌داد. اسکریپت امن `scripts/cleanup.php` نیز برای دکمهٔ پاک‌سازی اضافه شد.
+- **مسیر فونت CAPTCHA:** مقدار `fonts_path` در `config/config.php` اشتباه بود و CAPTCHA همیشه از فونت بی‌کیفیت fallback استفاده می‌کرد.
+
+### امنیت
+- **نمایش خطاها:** `display_errors` خاموش شد؛ جزئیات خطاها فقط در `storage/logs/app.log` ثبت می‌شود و نمایش آن‌ها به کاربر تنها با `app_debug => true` ممکن است (پیش‌فرض: false).
+- **`.gitignore`:** فایل‌های زمان اجرا (لاگ‌ها، فایل‌های موقت ایمپورت شامل دادهٔ پرسنل، فایل‌های آپلودی) و `config/database.php` از نسخه‌گذاری خارج شدند؛ `config/database.example.php` به‌عنوان نمونه اضافه شد.
+- مسدودسازی دسترسی وب مستقیم به `scripts/`، `vendor/` و `Docs/` در `.htaccess`.
+
+---
+
 ## [1.0.0] — ۲۰۲۶/۱۲/۰۲ 🎉
 
 **نخستین انتشار رسمی — چرخهٔ کامل معرفی‌نامه از صدور تا ارسال به مالی.**

@@ -216,6 +216,8 @@ class UserController
                 if (in_array($p, $allKeys, true)) $extraPerms[] = $p;
             }
         }
+        // ⚡ مجوزهای ضمنی (مثلاً employees.edit ⇒ employees.view)
+        $extraPerms = Auth::expandImplied($extraPerms);
         $extraPerms = array_values(array_unique($extraPerms));
 
         $result = [
