@@ -14,6 +14,7 @@
 | Endpointها را پیدا کنید | [`07-routes.md`](07-routes.md) |
 | فرآیندها را متوجه شوید | [`09-workflows.md`](09-workflows.md) |
 | ویژگی جدید اضافه کنید | [`12-extending.md`](12-extending.md) |
+| **راهنمای کاربری (کار با نرم‌افزار)** | [`15-user-guide.md`](15-user-guide.md) |
 
 ## 🧭 مسیر پیشنهادی مطالعه (برای AI Agent)
 
@@ -30,18 +31,32 @@
 
 ## ⚡ دستورهای سریع
 
+### نصب تازه
+
 ```bash
-# اجرا
+psql -U <user> -d <db> -f database/schema.sql
+psql -U <user> -d <db> -f database/seed.sql
+```
+
+### ارتقای دیتابیس موجود
+
+migrationها را به ترتیب فهرست [`02-database.md`](02-database.md) اجرا کنید (همگی idempotent):
+
+```bash
+psql -U <user> -d <db> -f database/migration_xxx.sql
+```
+
+### در محیط Docker (اختیاری — توسعه)
+
+```bash
 docker compose up -d
-
-# مشاهده لاگ
 docker compose logs -f php
-
-# اجرای migration
 docker compose exec -T db psql -U prk -d prk < database/migration_xxx.sql
-
-# دسترسی به DB
 docker compose exec db psql -U prk -d prk
+```
 
-# ری‌استارت
-docker compose restart php
+### لاگ‌ها
+
+```bash
+tail -50 storage/logs/app.log
+```

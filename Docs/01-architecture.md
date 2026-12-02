@@ -14,7 +14,7 @@
 | **زبان** | PHP | 8.2+ |
 | **Framework** | بدون Framework — PHP خالص | — |
 | **دیتابیس** | PostgreSQL | 17 |
-| **وب‌سرور** | Nginx | Alpine |
+| **وب‌سرور** | Apache (cPanel) یا Nginx | `.htaccess` |
 | **PHP-FPM** | php:8.2-fpm | Docker |
 | **کش/صف** | ندارد (Session در فایل) | — |
 | **Composer** | اختیاری — فقط برای XLSX | 2.x |
@@ -32,10 +32,9 @@
 ## ساختار پوشه‌ها
 
 ```
-public/
+resla/                  ← ریشهٔ وب‌سرور (public_html)
 ├── index.php
 ├── .htaccess
-├── install.php
 ├── assets/
 │   ├── css/
 │   ├── js/

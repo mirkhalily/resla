@@ -27,7 +27,8 @@ views/
 │   ├── periods/
 │   ├── settings.php
 │   ├── audit.php
-│   ├── tools.php
+│   ├── tools.php           ← ابزارهای سیستم (آمار، بکاپ، لاگ، پاک‌سازی)
+│   ├── log-viewer.php      ← نمایش فایل‌های لاگ
 │   └── letters/
 ├── hr/
 │   ├── search.php
@@ -124,3 +125,17 @@ Footer:
 - `assets/css/bootstrap.rtl.min.css`
 - RTL کامل
 - Icons: `bootstrap-icons.css`
+
+## تم رابط کاربری (مینیمال حرفه‌ای)
+
+تم سراسری در `assets/css/app.css` با متغیرهای CSS تعریف شده است:
+
+| متغیر | مقدار | کاربرد |
+|---|---|---|
+| `--accent` | `#0e6e74` | رنگ تأکیدی (فیروزه‌ای تیره) |
+| `--accent-soft` | `#e7f2f3` | پس‌زمینهٔ ملایم فیروزه‌ای |
+| `--bg` / `--surface` | `#f5f6f8` / `#ffffff` | پس‌زمینهٔ صفحه / کارت‌ها |
+| `--border` | `#e5e7eb` | حاشیهٔ مویی کارت‌ها |
+| `--shadow-sm` | بسیار ملایم | سایهٔ کارت‌ها |
+
+اجزای اصلی: `.sidebar` (سفید با نشانگر فعال)، `.stat-card` + `.stat-icon`، `.btn-soft`، `.badge-status-*`، `.progress-accent`، `.login-card`، `.app-footer`.

@@ -42,13 +42,103 @@ class DashboardController
             'top_restaurants'   => $this->getTopRestaurants(),
         ];
 
+        // ⚡ داده‌های تکمیلی داشبورد
+        $periodInfo     = $this->periodProgress($activePeriod);
+        $pendingFinance = $this->pendingFinanceSummary();
+        $unusedLetters  = $this->unusedLettersCount($activePeriod);
+        $recentLetters  = $this->recentLetters(6);
+
         view_layout('app', 'admin.dashboard', [
-            'stats'        => $stats,
-            'settings'     => $settings,
-            'activePeriod' => $activePeriod,
-            'chartData'    => $chartData,
-            'title'        => 'داشبورد',
+            'stats'          => $stats,
+            'settings'       => $settings,
+            'activePeriod'   => $activePeriod,
+            'periodInfo'     => $periodInfo,
+            'pendingFinance' => $pendingFinance,
+            'unusedLetters'  => $unusedLetters,
+            'recentLetters'  => $recentLetters,
+            'chartData'      => $chartData,
+            'title'          => 'داشبورد',
         ]);
+    }
+
+    /**
+     * پیشرفت دورهٔ فعال
+     */
+    private function periodProgress(?array $period): ?array
+    {
+        if (!$period) return null;
+
+        $start = strtotime((string) $period['start_date']);
+        $end   = strtotime((string) $period['end_date']);
+        $now   = time();
+        $total = max(1, $end - $start);
+        $elapsed = min(max(0, $now - $start), $total);
+
+        return [
+            'days_total' => (int) round($total / 86400),
+            'days_left'  => max(0, (int) ceil(($end - $now) / 86400)),
+            'percent'    => (int) round($elapsed / $total * 100),
+        ];
+    }
+
+    /**
+     * مصرف‌های تأییدشده که هنوز در هیچ دستهٔ مالی نیستند
+     */
+    private function pendingFinanceSummary(): array
+    {
+        $row = Database::selectOne(
+            "SELECT COUNT(*) AS c, COALESCE(SUM(cr.amount_used), 0) AS total
+             FROM consumption_records cr
+             WHERE cr.deleted_at IS NULL
+               AND cr.status = 'confirmed'
+               AND NOT EXISTS (
+                   SELECT 1 FROM finance_batch_items fbi
+                   WHERE fbi.consumption_record_id = cr.id
+               )"
+        );
+        return [
+            'count'  => (int) ($row['c'] ?? 0),
+            'amount' => (float) ($row['total'] ?? 0),
+        ];
+    }
+
+    /**
+     * نامه‌های دورهٔ فعال بدون مصرف
+     */
+    private function unusedLettersCount(?array $period): int
+    {
+        if (!$period) return 0;
+        $row = Database::selectOne(
+            "SELECT COUNT(*) AS c
+             FROM referral_letters rl
+             WHERE rl.deleted_at IS NULL
+               AND rl.status IN ('issued','printed')
+               AND rl.issue_date::date BETWEEN :start AND :end
+               AND NOT EXISTS (
+                   SELECT 1 FROM consumption_records cr
+                   WHERE cr.referral_letter_id = rl.id AND cr.deleted_at IS NULL
+               )",
+            ['start' => $period['start_date'], 'end' => $period['end_date']]
+        );
+        return (int) ($row['c'] ?? 0);
+    }
+
+    /**
+     * آخرین معرفی‌نامه‌ها
+     */
+    private function recentLetters(int $limit): array
+    {
+        $limit = max(1, min(20, $limit));
+        return Database::select(
+            "SELECT rl.id, rl.letter_number, rl.status, rl.issue_date,
+                    rl.total_amount_snapshot, rl.employee_name_snapshot,
+                    r.name AS restaurant_name
+             FROM referral_letters rl
+             LEFT JOIN restaurants r ON r.id = rl.restaurant_id
+             WHERE rl.deleted_at IS NULL
+             ORDER BY rl.issue_date DESC
+             LIMIT {$limit}"
+        );
     }
 
     private function userCount(): int

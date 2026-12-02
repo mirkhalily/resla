@@ -1,6 +1,9 @@
 <?php
 $u = \App\Auth::user();
-$isAdmin = $u['role'] === 'admin';
+// ⚡ بررسی مجوزها (نه نقش) — مطابق Auth::can
+$canEdit   = \App\Auth::can('employees.edit');
+$canImport = \App\Auth::can('employees.import');
+$canIssue  = \App\Auth::can('letters.issue');
 
 $hasFilters = false;
 foreach ($filters as $v) {
@@ -15,14 +18,18 @@ $hasSort = !empty($_GET['sort']) || !empty($_GET['dir']);
             <i class="bi bi-people me-1"></i> کارکنان
             <span class="badge bg-secondary ms-2"><?= fa_digits($result['total']) ?></span>
         </span>
-        <?php if ($isAdmin): ?>
+        <?php if ($canEdit || $canImport): ?>
             <div class="d-flex gap-2">
-                <a href="/admin/import" class="btn btn-sm btn-outline-secondary">
-                    <i class="bi bi-upload me-1"></i> ایمپورت
-                </a>
-                <a href="/admin/employees/create" class="btn btn-sm btn-primary">
-                    <i class="bi bi-plus-lg me-1"></i> افزودن
-                </a>
+                <?php if ($canImport): ?>
+                    <a href="/admin/import" class="btn btn-sm btn-outline-secondary">
+                        <i class="bi bi-upload me-1"></i> ایمپورت
+                    </a>
+                <?php endif; ?>
+                <?php if ($canEdit): ?>
+                    <a href="/admin/employees/create" class="btn btn-sm btn-primary">
+                        <i class="bi bi-plus-lg me-1"></i> افزودن
+                    </a>
+                <?php endif; ?>
             </div>
         <?php endif; ?>
     </div>
@@ -192,7 +199,7 @@ $hasSort = !empty($_GET['sort']) || !empty($_GET['dir']);
                                         <button class="btn btn-sm btn-secondary" disabled>
                                             <i class="bi bi-check-circle me-1"></i> صادر شده
                                         </button>
-                                    <?php elseif (!empty($activePeriod)): ?>
+                                    <?php elseif (!empty($activePeriod) && $canIssue): ?>
                                         <a href="/hr/letters/create?employee_id=<?= (int) $emp['id'] ?>"
                                            class="btn btn-sm btn-success" title="صدور">
                                             <i class="bi bi-file-earmark-plus me-1"></i> صدور
@@ -205,7 +212,7 @@ $hasSort = !empty($_GET['sort']) || !empty($_GET['dir']);
                                        class="btn btn-sm btn-outline-primary" title="سابقه">
                                         <i class="bi bi-clock-history"></i>
                                     </a>
-                                    <?php if ($isAdmin): ?>
+                                    <?php if ($canEdit): ?>
                                         <a href="/admin/employees/<?= (int) $emp['id'] ?>/edit"
                                            class="btn btn-sm btn-outline-secondary" title="ویرایش">
                                             <i class="bi bi-pencil"></i>

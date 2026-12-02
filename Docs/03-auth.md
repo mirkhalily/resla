@@ -47,6 +47,10 @@ POST /login
 ```php
 'employees.view'      => 'مشاهده کارکنان',
 'employees.edit'      => 'افزودن/ویرایش کارکنان',
+'employees.import'    => 'ایمپورت اکسل کارکنان',
+'restaurants.view'    => 'مشاهده رستوران‌ها',
+'restaurants.manage'  => 'افزودن/ویرایش رستوران‌ها',
+'restaurants.import'  => 'ایمپورت اکسل رستوران‌ها',
 'letters.view'        => 'مشاهده نامه‌ها',
 'letters.issue'       => 'صدور نامه',
 'letters.edit'        => 'ویرایش نامه‌ها',
@@ -63,7 +67,10 @@ POST /login
 'reports.view'        => 'مشاهده گزارش‌ها',
 'settings.edit'       => 'ویرایش تنظیمات',
 'periods.manage'      => 'مدیریت دوره‌ها',
+'users.view'          => 'مشاهده کاربران',
+'users.manage'        => 'افزودن/ویرایش کاربران',
 'audit.view'          => 'مشاهده رویدادنگاری',
+'tools.manage'        => 'ابزارهای سیستم (بکاپ، پاک‌سازی)',
 ```
 
 ### مجوزهای پیش‌فرض هر نقش
@@ -71,14 +78,15 @@ POST /login
 ```php
 'admin'   => ['*'],
 'hr'      => [
-    'employees.view',
+    'employees.view', 'employees.edit', 'employees.import',
+    'restaurants.view',
     'letters.view', 'letters.issue', 'letters.print',
     'consumptions.view', 'consumptions.edit',
     'reports.view',
 ],
 'finance' => [
     'finance.view', 'finance.create', 'finance.send',
-    'consumptions.view',
+    'consumptions.view', 'restaurants.view',
     'reports.view',
 ],
 'user'    => [],

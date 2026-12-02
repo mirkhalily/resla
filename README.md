@@ -4,10 +4,12 @@
 >
 > توسعه‌یافته برای **حوزهٔ فناوری اطلاعات و ارتباطات دانشگاه آزاد اسلامی یزد** — PHP خالص، بدون فریم‌ورک، آمادهٔ استقرار روی هاست اشتراکی.
 
+**📖 [راهنمای کامل کار با نرم‌افزار](Docs/15-user-guide.md)** · **📚 [مستندات فنی](Docs/README.md)** · **🚀 [راهنمای استقرار](Docs/DEPLOY.md)**
+
 [![PHP](https://img.shields.io/badge/PHP-8.2%2B-777BB4?logo=php&logoColor=white)](https://www.php.net/)
 [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-17-4169E1?logo=postgresql&logoColor=white)](https://www.postgresql.org/)
 [![Bootstrap](https://img.shields.io/badge/Bootstrap%205%20RTL-7952B3?logo=bootstrap&logoColor=white)](https://getbootstrap.com/)
-[![Release](https://img.shields.io/badge/نسخهٔ فعلی-v1.1.0-green)](../../releases)
+[![Release](https://img.shields.io/badge/نسخهٔ فعلی-v1.2.0-green)](../../releases)
 
 ---
 
@@ -126,6 +128,7 @@ psql -U <user> -d <db> -f database/seed.sql
 | مسیرها (Route Map) | [`Docs/07-routes.md`](Docs/07-routes.md) |
 | Viewها و قالب‌ها | [`Docs/08-views.md`](Docs/08-views.md) |
 | فرآیندهای کسب‌وکار | [`Docs/09-workflows.md`](Docs/09-workflows.md) |
+| **📖 راهنمای کاربری (آموزش کار با نرم‌افزار)** | [`Docs/15-user-guide.md`](Docs/15-user-guide.md) |
 | توابع کمکی | [`Docs/10-helpers.md`](Docs/10-helpers.md) |
 | امنیت | [`Docs/11-security.md`](Docs/11-security.md) · [`SECURITY.md`](Docs/SECURITY.md) |
 | راهنمای توسعه و الگوها | [`Docs/12-extending.md`](Docs/12-extending.md) · [`13`](Docs/13-common-patterns.md) |
@@ -134,7 +137,7 @@ psql -U <user> -d <db> -f database/seed.sql
 
 ## 🗒️ نسخه‌بندی و تغییرات
 
-- **نسخهٔ فعلی: `v1.1.0`**
+- **نسخهٔ فعلی: `v1.2.0`**
 - تاریخچهٔ کامل نسخه‌ها و تغییرات **همیشه** در صفحهٔ [`CHANGELOG.md`](CHANGELOG.md) درج می‌شود.
 - صفحهٔ انتشار هر نسخه در [بخش Releases گیت‌هاب](../../releases) منتشر می‌شود.
 
@@ -146,9 +149,7 @@ psql -U <user> -d <db> -f database/seed.sql
 - الگوهای کد و چک‌لیست قبل از Commit: [`Docs/13-common-patterns.md`](Docs/13-common-patterns.md)
 
 ```bash
-# داده‌های آزمایشی
-psql -U <user> -d <db> -f database/test-data.sql
-# نمونهٔ فایل ایمپورت پرسنل: database/sample-employees.csv
+# فایل نمونهٔ ایمپورت پرسنل: از داخل برنامه (کارکنان ← ایمپورت ← دانلود نمونه) قابل دریافت است.
 ```
 
 ## 📞 تماس

@@ -2,7 +2,7 @@
 $statusLabels = ['issued'=>'صادر شده','printed'=>'چاپ شده','canceled'=>'ابطال شده'];
 $statusColors = ['issued'=>'primary','printed'=>'success','canceled'=>'secondary'];
 $reprints = $reprints ?? [];
-$isAdmin = \App\Auth::hasRole('admin');
+$canDelete = \App\Auth::can('letters.delete');
 $hasConsumption = !empty($letter['has_consumption']);
 ?>
 <div class="card" style="max-width:900px;">
@@ -93,7 +93,7 @@ $hasConsumption = !empty($letter['has_consumption']);
             </form>
         <?php endif; ?>
 
-        <?php if ($isAdmin): ?>
+        <?php if ($canDelete): ?>
             <form method="POST" action="/hr/letters/<?= (int) $letter['id'] ?>/admin-delete"
                   class="ms-auto"
                   onsubmit="return confirm('⚠️ حذف کامل نامه + تمام وابستگی‌ها (مصرف‌ها، دسته‌های مالی مربوطه). این عمل بازگشت‌پذیر نیست. مطمئنید؟')">

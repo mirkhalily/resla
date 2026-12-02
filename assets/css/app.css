@@ -186,6 +186,14 @@ body {
 }
 .stat-card .stat-icon .bi { line-height: 1; }
 
+/* نوار پیشرفت دوره */
+.progress-accent { background: var(--border-soft); border-radius: 999px; overflow: hidden; }
+.progress-accent .progress-bar { background: var(--accent); border-radius: 999px; }
+
+/* لیست «در انتظار اقدام» */
+.list-group-item { border-color: var(--border-soft); font-size: 13px; color: var(--text-2); }
+.list-group-item-action:hover { background: var(--accent-softer); color: var(--accent-dark); }
+
 /* ═══════════ دکمه‌ها ═══════════ */
 .btn-primary {
     background: var(--accent);

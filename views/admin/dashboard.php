@@ -1,6 +1,23 @@
 <?php
 $u = \App\Auth::user();
+$statusLabels = ['issued' => 'صادر شده', 'printed' => 'چاپ شده', 'canceled' => 'ابطال شده'];
 ?>
+
+<!-- ═══════════ خوش‌آمدگویی ═══════════ -->
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+    <div>
+        <h5 class="mb-1 fw-bold">سلام، <?= e($u['full_name'] ?? $u['username']) ?></h5>
+        <div class="text-muted small">
+            <i class="bi bi-calendar3 me-1"></i>
+            <?= e(\App\JalaliDate::today('l Y/m/d')) ?>
+        </div>
+    </div>
+    <?php if (\App\Auth::can('letters.issue')): ?>
+        <a href="/hr/letters/create" class="btn btn-primary btn-sm">
+            <i class="bi bi-file-earmark-plus me-1"></i> صدور معرفی‌نامه
+        </a>
+    <?php endif; ?>
+</div>
 
 <!-- ═══════════ ردیف ۱: ۶ آمار اصلی ═══════════ -->
 <div class="row g-3">
@@ -75,42 +92,96 @@ $u = \App\Auth::user();
     </div>
 </div>
 
-<!-- ═══════════ دسترسی سریع ═══════════ -->
+<!-- ═══════════ ردیف ۲: دورهٔ فعال + در انتظار اقدام ═══════════ -->
 <div class="row g-3 mt-1">
-    <div class="col-12">
-        <div class="card">
-            <div class="card-header">
-                <i class="bi bi-lightning-charge-fill me-1 text-warning"></i> دسترسی سریع
+    <div class="col-lg-8">
+        <div class="card h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-calendar3 me-1"></i> دورهٔ فعال</span>
+                <?php if ($activePeriod && \App\Auth::can('periods.manage')): ?>
+                    <a href="/admin/settings#tab-periods" class="btn btn-sm btn-soft">مدیریت دوره‌ها</a>
+                <?php endif; ?>
             </div>
-            <div class="card-body d-flex flex-wrap gap-2">
-                <?php if (\App\Auth::can('employees.view')): ?>
-                    <a href="/admin/employees" class="btn btn-soft">
-                        <i class="bi bi-people me-1"></i> کارکنان
-                    </a>
+            <div class="card-body">
+                <?php if (!$activePeriod): ?>
+                    <div class="text-center text-muted py-4">
+                        <i class="bi bi-calendar-x" style="font-size:30px;"></i>
+                        <div class="mt-2">دورهٔ فعالی تعریف نشده است؛ برای صدور معرفی‌نامه ابتدا یک دوره ایجاد کنید.</div>
+                    </div>
+                <?php else: ?>
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-3">
+                        <div>
+                            <div class="fw-bold" style="font-size:16px;"><?= e($activePeriod['title']) ?></div>
+                            <div class="text-muted small mt-1">
+                                <i class="bi bi-calendar-range me-1"></i>
+                                <?= e(jdate($activePeriod['start_date'], 'Y/m/d')) ?>
+                                تا
+                                <?= e(jdate($activePeriod['end_date'], 'Y/m/d')) ?>
+                                &nbsp;·&nbsp; نرخ هر نفر: <?= money($activePeriod['amount_per_person']) ?> ریال
+                            </div>
+                        </div>
+                        <div class="text-end">
+                            <div class="fw-bold" style="font-size:22px; color:var(--accent);">
+                                <?= fa_digits($periodInfo['days_left'] ?? 0) ?>
+                            </div>
+                            <div class="text-muted small">روز باقی‌مانده</div>
+                        </div>
+                    </div>
+                    <div class="progress progress-accent" style="height:8px;">
+                        <div class="progress-bar" role="progressbar"
+                             style="width: <?= (int) ($periodInfo['percent'] ?? 0) ?>%;"
+                             aria-valuenow="<?= (int) ($periodInfo['percent'] ?? 0) ?>"
+                             aria-valuemin="0" aria-valuemax="100"></div>
+                    </div>
+                    <div class="d-flex justify-content-between text-muted small mt-2">
+                        <span><?= fa_digits($periodInfo['days_total'] ?? 0) ?> روز کل دوره</span>
+                        <span><?= fa_digits($periodInfo['percent'] ?? 0) ?>٪ سپری‌شده</span>
+                    </div>
                 <?php endif; ?>
-                <?php if (\App\Auth::can('letters.issue')): ?>
-                    <a href="/admin/employees" class="btn btn-soft">
-                        <i class="bi bi-file-earmark-plus me-1"></i> صدور نامه
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card h-100">
+            <div class="card-header"><i class="bi bi-exclamation-circle me-1"></i> در انتظار اقدام</div>
+            <div class="card-body p-0">
+                <div class="list-group list-group-flush">
+                    <a href="/reports/pending-finance"
+                       class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
+                        <span>
+                            <i class="bi bi-cash-stack me-2 text-muted"></i>
+                            مصرف‌های در انتظار ارسال به مالی
+                        </span>
+                        <span class="badge bg-light text-dark border">
+                            <?= fa_digits($pendingFinance['count']) ?>
+                        </span>
                     </a>
-                <?php endif; ?>
-                <?php if (\App\Auth::can('consumptions.edit')): ?>
-                    <a href="/hr/consumptions/create" class="btn btn-soft">
-                        <i class="bi bi-receipt me-1"></i> ثبت استفاده
+                    <a href="/finance/batches"
+                       class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
+                        <span>
+                            <i class="bi bi-folder2-open me-2 text-muted"></i>
+                            دسته‌های مالی پیش‌نویس
+                        </span>
+                        <span class="badge bg-light text-dark border">
+                            <?= fa_digits($stats['draft_batches']) ?>
+                        </span>
                     </a>
-                <?php endif; ?>
-                <?php if (\App\Auth::can('finance.create')): ?>
-                    <a href="/finance/batches/preview" class="btn btn-soft">
-                        <i class="bi bi-cash-coin me-1"></i> ساخت دسته مالی
+                    <a href="/reports/missing-letters"
+                       class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
+                        <span>
+                            <i class="bi bi-envelope-exclamation me-2 text-muted"></i>
+                            نامه‌های بدون مصرف (دورهٔ فعال)
+                        </span>
+                        <span class="badge bg-light text-dark border">
+                            <?= fa_digits($unusedLetters) ?>
+                        </span>
                     </a>
-                <?php endif; ?>
-                <?php if ($u['role'] === 'admin'): ?>
-                    <a href="/admin/settings" class="btn btn-soft">
-                        <i class="bi bi-gear me-1"></i> تنظیمات
-                    </a>
-                    <a href="/admin/audit" class="btn btn-soft">
-                        <i class="bi bi-journal-text me-1"></i> رویدادنگاری
-                    </a>
-                <?php endif; ?>
+                </div>
+                <div class="p-3 text-muted small border-top">
+                    مبلغ در انتظار ارسال:
+                    <strong class="text-dark"><?= money($pendingFinance['amount']) ?></strong> ریال
+                </div>
             </div>
         </div>
     </div>
@@ -144,6 +215,110 @@ $u = \App\Auth::user();
     </div>
 </div>
 
+<!-- ═══════════ آخرین معرفی‌نامه‌ها + دسترسی سریع ═══════════ -->
+<div class="row g-3 mt-1">
+    <div class="col-lg-8">
+        <div class="card h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-clock-history me-1"></i> آخرین معرفی‌نامه‌ها</span>
+                <?php if (\App\Auth::can('letters.view')): ?>
+                    <a href="/hr/letters" class="btn btn-sm btn-soft">مشاهدهٔ همه</a>
+                <?php endif; ?>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th>شماره نامه</th>
+                                <th>کارمند</th>
+                                <th>رستوران</th>
+                                <th>مبلغ</th>
+                                <th>وضعیت</th>
+                                <th>تاریخ صدور</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <?php if (empty($recentLetters)): ?>
+                                <tr>
+                                    <td colspan="6" class="text-center text-muted py-4">
+                                        هنوز معرفی‌نامه‌ای صادر نشده است.
+                                    </td>
+                                </tr>
+                            <?php else: ?>
+                                <?php foreach ($recentLetters as $r): ?>
+                                    <tr>
+                                        <td>
+                                            <?php if (\App\Auth::can('letters.view')): ?>
+                                                <a href="/hr/letters/<?= (int) $r['id'] ?>" class="text-decoration-none">
+                                                    <code><?= fa_digits($r['letter_number']) ?></code>
+                                                </a>
+                                            <?php else: ?>
+                                                <code><?= fa_digits($r['letter_number']) ?></code>
+                                            <?php endif; ?>
+                                        </td>
+                                        <td><?= e($r['employee_name_snapshot']) ?></td>
+                                        <td class="text-muted"><?= e($r['restaurant_name'] ?? '—') ?></td>
+                                        <td><?= money($r['total_amount_snapshot']) ?></td>
+                                        <td>
+                                            <span class="badge badge-status-<?= e($r['status']) ?>">
+                                                <?= e($statusLabels[$r['status']] ?? $r['status']) ?>
+                                            </span>
+                                        </td>
+                                        <td class="text-muted small"><?= e(jdate($r['issue_date'], 'Y/m/d')) ?></td>
+                                    </tr>
+                                <?php endforeach; ?>
+                            <?php endif; ?>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card h-100">
+            <div class="card-header"><i class="bi bi-lightning-charge me-1"></i> دسترسی سریع</div>
+            <div class="card-body d-flex flex-wrap gap-2">
+                <?php if (\App\Auth::can('employees.view')): ?>
+                    <a href="/admin/employees" class="btn btn-soft">
+                        <i class="bi bi-people me-1"></i> کارکنان
+                    </a>
+                <?php endif; ?>
+                <?php if (\App\Auth::can('letters.issue')): ?>
+                    <a href="/hr/letters/create" class="btn btn-soft">
+                        <i class="bi bi-file-earmark-plus me-1"></i> صدور نامه
+                    </a>
+                <?php endif; ?>
+                <?php if (\App\Auth::can('consumptions.edit')): ?>
+                    <a href="/hr/consumptions/create" class="btn btn-soft">
+                        <i class="bi bi-receipt me-1"></i> ثبت استفاده
+                    </a>
+                <?php endif; ?>
+                <?php if (\App\Auth::can('finance.create')): ?>
+                    <a href="/finance/batches/preview" class="btn btn-soft">
+                        <i class="bi bi-cash-coin me-1"></i> ساخت دسته مالی
+                    </a>
+                <?php endif; ?>
+                <?php if (\App\Auth::can('reports.view')): ?>
+                    <a href="/reports/letters" class="btn btn-soft">
+                        <i class="bi bi-graph-up me-1"></i> گزارش‌ها
+                    </a>
+                <?php endif; ?>
+                <?php if (\App\Auth::can('settings.edit')): ?>
+                    <a href="/admin/settings" class="btn btn-soft">
+                        <i class="bi bi-gear me-1"></i> تنظیمات
+                    </a>
+                <?php endif; ?>
+                <?php if (\App\Auth::can('audit.view')): ?>
+                    <a href="/admin/audit" class="btn btn-soft">
+                        <i class="bi bi-journal-text me-1"></i> رویدادنگاری
+                    </a>
+                <?php endif; ?>
+            </div>
+        </div>
+    </div>
+</div>
 <script>
 document.addEventListener('DOMContentLoaded', function () {
     if (typeof Chart === 'undefined') {
