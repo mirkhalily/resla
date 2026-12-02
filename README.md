@@ -7,7 +7,7 @@
 [![PHP](https://img.shields.io/badge/PHP-8.2%2B-777BB4?logo=php&logoColor=white)](https://www.php.net/)
 [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-17-4169E1?logo=postgresql&logoColor=white)](https://www.postgresql.org/)
 [![Bootstrap](https://img.shields.io/badge/Bootstrap%205%20RTL-7952B3?logo=bootstrap&logoColor=white)](https://getbootstrap.com/)
-[![Release](https://img.shields.io/badge/نسخهٔ فعلی-v1.0.1-green)](../../releases)
+[![Release](https://img.shields.io/badge/نسخهٔ فعلی-v1.0.2-green)](../../releases)
 
 ---
 
@@ -134,7 +134,7 @@ psql -U <user> -d <db> -f database/seed.sql
 
 ## 🗒️ نسخه‌بندی و تغییرات
 
-- **نسخهٔ فعلی: `v1.0.1`**
+- **نسخهٔ فعلی: `v1.0.2`**
 - تاریخچهٔ کامل نسخه‌ها و تغییرات **همیشه** در صفحهٔ [`CHANGELOG.md`](CHANGELOG.md) درج می‌شود.
 - صفحهٔ انتشار هر نسخه در [بخش Releases گیت‌هاب](../../releases) منتشر می‌شود.
 

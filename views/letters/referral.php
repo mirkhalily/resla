@@ -181,7 +181,8 @@ $restaurantPhone   = fa_digits($letter['restaurant_phone'] ?? '');
 
         .signature { margin-top: 18px; padding-left: 30px; text-align: left; font-weight: bold; line-height: 1.5; font-size: 10.5px; flex-shrink: 0; }
 
-        .bottom-table { margin-top: 20px; width: 100%; border-collapse: collapse; flex-shrink: 0; }
+        /* فاصله تا امضا ≈ دو خط (قبلاً 20px) */
+        .bottom-table { margin-top: 52px; width: 100%; border-collapse: collapse; flex-shrink: 0; }
         .bottom-table td { padding: 8px 4px; font-size: 10.5px; vertical-align: bottom; }
         .bottom-table .label { font-weight: bold; white-space: nowrap; }
         .bottom-table .line { border-bottom: 1px dotted #555; min-width: 100px; }
