@@ -1,0 +1,135 @@
+.pdp-popup {
+    background: #fff;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    box-shadow: 0 10px 40px rgba(0,0,0,.18);
+    width: 290px;
+    font-family: 'Vazirmatn', Tahoma, sans-serif;
+    direction: rtl;
+    user-select: none;
+    padding: 12px;
+    color: #1e293b;
+    font-size: 13px;
+    line-height: 1.5;
+    animation: pdp-fadein 0.12s ease-out;
+}
+
+@keyframes pdp-fadein {
+    from { opacity: 0; transform: translateY(-4px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ═══════ Header ═══════ */
+.pdp-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid #e2e8f0;
+    gap: 6px;
+}
+.pdp-nav {
+    background: #f1f5f9;
+    border: none;
+    width: 30px;
+    height: 30px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 18px;
+    color: #475569;
+    line-height: 1;
+    font-family: inherit;
+    padding: 0;
+    transition: background .12s;
+    flex-shrink: 0;
+}
+.pdp-nav:hover { background: #e2e8f0; color: #1e293b; }
+.pdp-nav:active { background: #cbd5e1; }
+.pdp-title {
+    font-weight: 700;
+    color: #1e293b;
+    font-size: 14px;
+    text-align: center;
+    flex: 1;
+    white-space: nowrap;
+}
+
+/* ═══════ Weekdays ═══════ */
+.pdp-weekdays {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    margin-bottom: 4px;
+    gap: 2px;
+}
+.pdp-weekday {
+    text-align: center;
+    font-size: 12px;
+    font-weight: 600;
+    color: #64748b;
+    padding: 4px 0;
+}
+
+/* ═══════ Grid ═══════ */
+.pdp-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 2px;
+}
+.pdp-day {
+    background: transparent;
+    border: none;
+    padding: 8px 0;
+    border-radius: 6px;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 13px;
+    color: #1e293b;
+    transition: background .1s, color .1s;
+    text-align: center;
+    min-width: 0;
+}
+.pdp-day:hover  { background: #f1f5f9; }
+.pdp-day:active { background: #e2e8f0; }
+.pdp-day.pdp-blank {
+    cursor: default;
+    background: transparent !important;
+    pointer-events: none;
+}
+.pdp-day.pdp-today {
+    background: #dbeafe;
+    color: #1e40af;
+    font-weight: 700;
+}
+.pdp-day.pdp-today:hover { background: #bfdbfe; }
+.pdp-day.pdp-selected {
+    background: #1e293b !important;
+    color: #fff !important;
+    font-weight: 700;
+}
+.pdp-day.pdp-selected:hover { background: #0f172a !important; }
+
+/* ═══════ Footer ═══════ */
+.pdp-footer {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid #e2e8f0;
+    gap: 6px;
+}
+.pdp-today-btn, .pdp-clear-btn {
+    background: transparent;
+    border: none;
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-family: inherit;
+    font-size: 12px;
+    cursor: pointer;
+    color: #3b82f6;
+    transition: background .12s;
+    flex: 1;
+}
+.pdp-today-btn:hover { background: #eff6ff; }
+.pdp-clear-btn      { color: #ef4444; }
+.pdp-clear-btn:hover { background: #fef2f2; }

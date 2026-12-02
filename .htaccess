@@ -1,0 +1,66 @@
+# ══════════════════════════════════════════════════════
+# سامانه معرفی‌نامه — .htaccess
+# ══════════════════════════════════════════════════════
+
+Options -Indexes -MultiViews
+DirectoryIndex index.php
+
+# ---------- ۱) مسدودسازی فایل‌های حساس ----------
+<FilesMatch "^\.env|^\.git|composer\.(json|lock)|\.md$|\.sql$|\.log$|\.sh$">
+    Require all denied
+</FilesMatch>
+
+# ---------- ۲) مسدودسازی دایرکتوری‌های حساس ----------
+RedirectMatch 403 ^/(config|src|routes|views|database|storage)(/|$)
+
+# ---------- ۳) مسیریابی ----------
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteBase /
+
+    # فایل‌های موجود و دایرکتوری‌ها را رد کن
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule ^ index.php [L]
+</IfModule>
+
+# ---------- ۴) هدرهای امنیتی ----------
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set X-Frame-Options "SAMEORIGIN"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+    Header always set Permissions-Policy "geolocation=(), microphone=(), camera=()"
+    Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains"
+    Header always set Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' https://cdn.jsdelivr.net data:; img-src 'self' data:; form-action 'self'; base-uri 'self'"
+</IfModule>
+
+# ---------- ۵) خاموش کردن خطاهای PHP ----------
+<IfModule mod_php.c>
+    php_flag display_errors Off
+    php_flag log_errors On
+    php_value session.cookie_httponly 1
+    php_value session.cookie_secure 1
+    php_value session.use_strict_mode 1
+</IfModule>
+
+# ---------- ۶) فشرده‌سازی ----------
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/html text/plain text/xml text/css application/javascript application/json
+</IfModule>
+
+# ---------- ۷) کش استاتیک ----------
+<IfModule mod_expires.c>
+    ExpiresActive On
+    ExpiresByType image/png   "access plus 30 days"
+    ExpiresByType image/svg+xml "access plus 30 days"
+    ExpiresByType font/ttf    "access plus 30 days"
+    ExpiresByType text/css    "access plus 30 days"
+    ExpiresByType application/javascript "access plus 30 days"
+</IfModule>
+
+# ---------- ۸) آپلود ----------
+<IfModule mod_php.c>
+    php_value upload_max_filesize 15M
+    php_value post_max_size 15M
+    php_value max_execution_time 60
+</IfModule>
