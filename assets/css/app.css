@@ -1,6 +1,8 @@
 /* ═══════════════════════════════════════════════════════ */
-/* فونت‌های لوکال */
+/* رِسلا — تم مینیمال حرفه‌ای (Deep Teal)                    */
 /* ═══════════════════════════════════════════════════════ */
+
+/* ---------- فونت‌های لوکال ---------- */
 @font-face {
     font-family: 'Vazirmatn';
     src: url('/assets/fonts/Vazirmatn-Regular.ttf') format('truetype');
@@ -19,90 +21,219 @@
 :root {
     --bs-font-sans-serif: 'Vazirmatn', system-ui, -apple-system, sans-serif;
     --sidebar-width: 250px;
+
+    /* رنگ‌های اصلی — فیروزه‌ای تیره */
+    --accent:        #0e6e74;
+    --accent-dark:   #0b585d;
+    --accent-soft:   #e7f2f3;
+    --accent-softer: #f2f8f8;
+
+    /* خنثی‌ها */
+    --bg:        #f5f6f8;
+    --surface:   #ffffff;
+    --border:    #e5e7eb;
+    --border-soft:#eef0f3;
+    --text:      #1f2937;
+    --text-2:    #4b5563;
+    --text-3:    #8b95a3;
+
+    /* سایه‌های بسیار ملایم */
+    --shadow-sm: 0 1px 2px rgba(15, 23, 42, .05);
+    --shadow-md: 0 2px 10px rgba(15, 23, 42, .06);
 }
 
 body {
     font-family: 'Vazirmatn', sans-serif;
-    background: #f5f7fa;
+    background: var(--bg);
+    color: var(--text);
     margin: 0;
 }
 
+/* ═══════════ سایدبار — روشن و مینیمال ═══════════ */
 .sidebar {
     width: var(--sidebar-width);
     min-height: 100vh;
-    background: #1e293b;
-    color: #cbd5e1;
+    background: var(--surface);
+    color: var(--text-2);
     position: fixed;
     right: 0;
     top: 0;
     overflow-y: auto;
     z-index: 999;
+    border-left: 1px solid var(--border);
 }
 .sidebar .brand {
-    padding: 18px;
-    border-bottom: 1px solid #334155;
+    padding: 20px 18px;
+    border-bottom: 1px solid var(--border-soft);
     font-weight: 700;
-    color: #fff;
+    color: var(--text);
     font-size: 15px;
 }
+.sidebar .brand i { color: var(--accent); }
 .sidebar .section-title {
     font-size: 11px;
-    color: #64748b;
-    padding: 12px 18px 6px;
-    text-transform: uppercase;
+    color: var(--text-3);
+    padding: 16px 18px 6px;
+    letter-spacing: .2px;
 }
 .sidebar a {
-    color: #cbd5e1;
+    color: var(--text-2);
     text-decoration: none;
     padding: 10px 18px;
     display: flex;
     align-items: center;
     gap: 10px;
-    border-radius: 6px;
+    border-radius: 10px;
     margin: 2px 8px;
-    font-size: 14px;
+    font-size: 13.5px;
+    transition: background .15s, color .15s;
 }
-.sidebar a:hover, .sidebar a.active { background: #334155; color: #fff; }
+.sidebar a i { color: var(--text-3); font-size: 16px; transition: color .15s; }
+.sidebar a:hover {
+    background: var(--accent-softer);
+    color: var(--accent-dark);
+}
+.sidebar a:hover i { color: var(--accent); }
+.sidebar a.active {
+    background: var(--accent-soft);
+    color: var(--accent-dark);
+    font-weight: 600;
+    box-shadow: inset 3px 0 0 0 var(--accent);
+}
+.sidebar a.active i { color: var(--accent); }
 
+/* ═══════════ نوار بالا ═══════════ */
 .topbar {
-    background: #fff;
-    border-bottom: 1px solid #e5e7eb;
-    padding: 12px 20px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 24px;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin: -20px -20px 20px;
-    box-shadow: 0 1px 3px rgba(0,0,0,.04);
+    margin: -20px -20px 22px;
 }
+.topbar h6 { color: var(--text-2); font-weight: 600; }
 
+/* ═══════════ کارت‌ها ═══════════ */
 .card {
-    border: none;
-    box-shadow: 0 1px 3px rgba(0,0,0,.06);
-    border-radius: 10px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow-sm);
+    border-radius: 12px;
 }
 .card-header {
-    background: #fff;
-    border-bottom: 1px solid #f1f5f9;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border-soft);
     font-weight: 600;
+    font-size: 13.5px;
+    color: var(--text);
+    border-radius: 12px 12px 0 0 !important;
+    padding: 14px 18px;
 }
-.table thead { background: #f8fafc; font-size: 13px; color: #475569; }
-.table td, .table th { vertical-align: middle; }
+.card-body { padding: 18px; }
 
-.stat-card { padding: 18px; border-radius: 10px; color: #fff; }
-.stat-card .num { font-size: 28px; font-weight: 700; }
-.stat-card .label { font-size: 13px; opacity: .9; }
+/* ═══════════ جدول‌ها ═══════════ */
+.table thead {
+    background: var(--bg);
+    font-size: 12px;
+    color: var(--text-3);
+}
+.table thead th {
+    font-weight: 600;
+    border-bottom: 1px solid var(--border);
+    padding: 10px 12px;
+    white-space: nowrap;
+}
+.table td, .table th { vertical-align: middle; padding: 11px 12px; }
+.table tbody td {
+    border-top: 1px solid var(--border-soft);
+    font-size: 13px;
+    color: var(--text-2);
+}
+.table-hover tbody tr:hover { background: var(--accent-softer); }
 
-.badge-status-issued    { background: #3b82f6; }
-.badge-status-printed   { background: #10b981; }
-.badge-status-canceled  { background: #6b7280; }
-.badge-status-pending   { background: #f59e0b; }
-.badge-status-confirmed { background: #10b981; }
-.badge-status-rejected  { background: #ef4444; }
-.badge-status-draft     { background: #f59e0b; }
-.badge-status-sent      { background: #10b981; }
+/* ═══════════ کارت‌های آمار ═══════════ */
+.stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 18px;
+    box-shadow: var(--shadow-sm);
+    height: 100%;
+}
+.stat-card .label {
+    font-size: 12.5px;
+    color: var(--text-3);
+    margin-bottom: 8px;
+}
+.stat-card .num {
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1.3;
+}
+.stat-card .stat-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+}
+.stat-card .stat-icon .bi { line-height: 1; }
 
+/* ═══════════ دکمه‌ها ═══════════ */
+.btn-primary {
+    background: var(--accent);
+    border-color: var(--accent);
+}
+.btn-primary:hover, .btn-primary:focus {
+    background: var(--accent-dark);
+    border-color: var(--accent-dark);
+}
+.btn-outline-primary {
+    color: var(--accent);
+    border-color: var(--accent);
+}
+.btn-outline-primary:hover, .btn-outline-primary:focus {
+    background: var(--accent);
+    border-color: var(--accent);
+}
+/* دکمه‌های ملایم یکدست (دسترسی سریع و ...) */
+.btn-soft {
+    background: var(--surface);
+    color: var(--text-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px 16px;
+    font-size: 13px;
+    transition: all .15s;
+}
+.btn-soft:hover {
+    background: var(--accent-soft);
+    color: var(--accent-dark);
+    border-color: var(--accent-soft);
+}
+.btn-soft i { color: var(--accent); }
+
+/* ═══════════ نشان‌های وضعیت ═══════════ */
+.badge { border-radius: 999px; padding: 5px 12px; font-weight: 500; }
+.badge-status-issued    { background: #e7f2f3; color: #0e6e74; }
+.badge-status-printed   { background: #e7f6ee; color: #0d7a4d; }
+.badge-status-canceled  { background: #f1f3f6; color: #6b7280; }
+.badge-status-pending   { background: #fdf3e2; color: #b45309; }
+.badge-status-confirmed { background: #e7f6ee; color: #0d7a4d; }
+.badge-status-rejected  { background: #fdecec; color: #c0392b; }
+.badge-status-draft     { background: #fdf3e2; color: #b45309; }
+.badge-status-sent      { background: #e7f6ee; color: #0d7a4d; }
+
+/* ═══════════ صفحهٔ ورود ═══════════ */
 .guest-body {
-    background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+    background: linear-gradient(135deg, #eef2f4 0%, #e3ebee 60%, #dce9ea 100%);
     min-height: 100vh;
     display: flex;
     align-items: center;
@@ -111,39 +242,43 @@ body {
 }
 .guest-container { width: 100%; max-width: 420px; }
 .login-card {
-    background: #fff;
-    border-radius: 14px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
     padding: 32px;
-    box-shadow: 0 20px 60px rgba(0,0,0,.3);
+    box-shadow: 0 12px 40px rgba(15, 23, 42, .10);
 }
-.login-card h4 { font-weight: 700; color: #1e293b; }
+.login-card h4 { font-weight: 700; color: var(--text); }
+.login-card h4 i { color: var(--accent); }
 
 .captcha-img {
-    border: 1px solid #dee2e6;
-    border-radius: 6px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
     cursor: pointer;
     height: 48px;
-    background: #f5f7fa;
+    background: var(--bg);
 }
 
+/* ═══════════ صفحات خطا ═══════════ */
 .error-page { text-align: center; padding: 80px 20px; }
-.error-page h1 { font-size: 120px; font-weight: 800; color: #cbd5e1; margin: 0; }
-.error-page h4 { color: #475569; margin: 10px 0; }
-.error-page p { color: #94a3b8; }
+.error-page h1 { font-size: 120px; font-weight: 800; color: #d7dde3; margin: 0; }
+.error-page h4 { color: var(--text-2); margin: 10px 0; }
+.error-page p { color: var(--text-3); }
 
+/* ═══════════ چاپ ═══════════ */
 @media print {
     .sidebar, .topbar, .print-toolbar, .btn { display: none !important; }
     .main-content { margin: 0; padding: 0; }
 }
 
+/* ═══════════ ریسپانسیو ═══════════ */
 @media (max-width: 768px) {
-    .sidebar { transform: translateX(100%); transition: transform .3s; }
-    .sidebar.open { transform: translateX(0); }
+    .sidebar { transform: translateX(100%); transition: transform .3s; box-shadow: none; }
+    .sidebar.open { transform: translateX(0); box-shadow: -8px 0 30px rgba(15, 23, 42, .12); }
     .main-content { margin-right: 0; }
 }
-/* ═══════════════════════════════════════════════════════ */
-/* رفع تعارض: main-content حذف شد — از main-wrapper استفاده می‌شود */
-/* ═══════════════════════════════════════════════════════ */
+
+/* ═══════════ ساختار اصلی ═══════════ */
 .main-wrapper {
     display: flex;
     flex-direction: column;
@@ -153,7 +288,7 @@ body {
 }
 .main-content-inner {
     flex: 1;
-    padding: 20px;
+    padding: 22px;
 }
 @media (max-width: 768px) {
     .main-wrapper { margin-right: 0; }
@@ -165,14 +300,14 @@ body {
     padding: 16px 20px;
     text-align: center;
     font-size: 11px;
-    color: #64748b;
-    border-top: 1px solid #e2e8f0;
-    background: #fff;
+    color: var(--text-3);
+    border-top: 1px solid var(--border);
+    background: var(--surface);
     line-height: 1.8;
 }
 .app-footer .footer-line1 {
     font-weight: 600;
-    color: #475569;
+    color: var(--text-2);
     margin-bottom: 4px;
     font-size: 12px;
 }
@@ -180,7 +315,7 @@ body {
     font-size: 10px;
     direction: ltr;
     display: inline-block;
-    color: #94a3b8;
+    color: var(--text-3);
     letter-spacing: 0.3px;
 }
 @media print {

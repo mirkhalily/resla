@@ -152,10 +152,10 @@ $failedAttempts = $failedAttempts ?? 0;
         .btn-login {
             width: 100%;
             padding: 13px;
-            background: linear-gradient(135deg, #1e293b, #334155);
+            background: #0e6e74;
             color: #fff;
             border: none;
-            border-radius: 9px;
+            border-radius: 10px;
             font-family: inherit;
             font-size: 15px;
             font-weight: 600;
@@ -165,9 +165,9 @@ $failedAttempts = $failedAttempts ?? 0;
         }
 
         .btn-login:hover {
-            background: linear-gradient(135deg, #0f172a, #1e293b);
+            background: #0b585d;
             transform: translateY(-1px);
-            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+            box-shadow: 0 8px 20px rgba(14, 110, 116, 0.25);
         }
 
         .login-footer {

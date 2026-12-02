@@ -5,42 +5,72 @@ $u = \App\Auth::user();
 <!-- ═══════════ ردیف ۱: ۶ آمار اصلی ═══════════ -->
 <div class="row g-3">
     <div class="col-md-4 col-6">
-        <div class="stat-card" style="background:linear-gradient(135deg,#3b82f6,#2563eb);">
-            <div class="label"><i class="bi bi-people-fill"></i> کارکنان فعال</div>
-            <div class="num"><?= money($stats['employees']) ?></div>
+        <div class="stat-card">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="label">کارکنان فعال</div>
+                    <div class="num"><?= money($stats['employees']) ?></div>
+                </div>
+                <div class="stat-icon"><i class="bi bi-people-fill"></i></div>
+            </div>
         </div>
     </div>
     <div class="col-md-4 col-6">
-        <div class="stat-card" style="background:linear-gradient(135deg,#10b981,#059669);">
-            <div class="label"><i class="bi bi-file-earmark-text-fill"></i> صادره در دوره</div>
-            <div class="num"><?= money($stats['letters_in_period']) ?></div>
-            <?php if ($activePeriod): ?>
-                <div class="small opacity-75" style="font-size:10px;"><?= e($activePeriod['title']) ?></div>
-            <?php endif; ?>
+        <div class="stat-card">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="label">صادره در دوره</div>
+                    <div class="num"><?= money($stats['letters_in_period']) ?></div>
+                    <?php if ($activePeriod): ?>
+                        <div class="small text-muted" style="font-size:10px;"><?= e($activePeriod['title']) ?></div>
+                    <?php endif; ?>
+                </div>
+                <div class="stat-icon"><i class="bi bi-file-earmark-text-fill"></i></div>
+            </div>
         </div>
     </div>
     <div class="col-md-4 col-6">
-        <div class="stat-card" style="background:linear-gradient(135deg,#f59e0b,#d97706);">
-            <div class="label"><i class="bi bi-receipt"></i> نامه‌های استفاده‌شده</div>
-            <div class="num"><?= money($stats['used_letters']) ?></div>
+        <div class="stat-card">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="label">نامه‌های استفاده‌شده</div>
+                    <div class="num"><?= money($stats['used_letters']) ?></div>
+                </div>
+                <div class="stat-icon"><i class="bi bi-receipt"></i></div>
+            </div>
         </div>
     </div>
     <div class="col-md-4 col-6">
-        <div class="stat-card" style="background:linear-gradient(135deg,#8b5cf6,#7c3aed);">
-            <div class="label"><i class="bi bi-hourglass-split"></i> دسته‌های پیش‌نویس</div>
-            <div class="num"><?= money($stats['draft_batches']) ?></div>
+        <div class="stat-card">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="label">دسته‌های پیش‌نویس</div>
+                    <div class="num"><?= money($stats['draft_batches']) ?></div>
+                </div>
+                <div class="stat-icon"><i class="bi bi-hourglass-split"></i></div>
+            </div>
         </div>
     </div>
     <div class="col-md-4 col-6">
-        <div class="stat-card" style="background:linear-gradient(135deg,#ec4899,#be185d);">
-            <div class="label"><i class="bi bi-send-check"></i> ارسال‌شده به مالی</div>
-            <div class="num"><?= money($stats['sent_to_finance']) ?></div>
+        <div class="stat-card">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="label">ارسال‌شده به مالی</div>
+                    <div class="num"><?= money($stats['sent_to_finance']) ?></div>
+                </div>
+                <div class="stat-icon"><i class="bi bi-send-check"></i></div>
+            </div>
         </div>
     </div>
     <div class="col-md-4 col-6">
-        <div class="stat-card" style="background:linear-gradient(135deg,#06b6d4,#0891b2);">
-            <div class="label"><i class="bi bi-person-badge"></i> کاربران فعال</div>
-            <div class="num"><?= money($stats['users']) ?></div>
+        <div class="stat-card">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="label">کاربران فعال</div>
+                    <div class="num"><?= money($stats['users']) ?></div>
+                </div>
+                <div class="stat-icon"><i class="bi bi-person-badge"></i></div>
+            </div>
         </div>
     </div>
 </div>
@@ -54,30 +84,30 @@ $u = \App\Auth::user();
             </div>
             <div class="card-body d-flex flex-wrap gap-2">
                 <?php if (\App\Auth::can('employees.view')): ?>
-                    <a href="/admin/employees" class="btn btn-outline-primary">
+                    <a href="/admin/employees" class="btn btn-soft">
                         <i class="bi bi-people me-1"></i> کارکنان
                     </a>
                 <?php endif; ?>
                 <?php if (\App\Auth::can('letters.issue')): ?>
-                    <a href="/admin/employees" class="btn btn-outline-success">
+                    <a href="/admin/employees" class="btn btn-soft">
                         <i class="bi bi-file-earmark-plus me-1"></i> صدور نامه
                     </a>
                 <?php endif; ?>
                 <?php if (\App\Auth::can('consumptions.edit')): ?>
-                    <a href="/hr/consumptions/create" class="btn btn-outline-warning">
+                    <a href="/hr/consumptions/create" class="btn btn-soft">
                         <i class="bi bi-receipt me-1"></i> ثبت استفاده
                     </a>
                 <?php endif; ?>
                 <?php if (\App\Auth::can('finance.create')): ?>
-                    <a href="/finance/batches/preview" class="btn btn-outline-danger">
+                    <a href="/finance/batches/preview" class="btn btn-soft">
                         <i class="bi bi-cash-coin me-1"></i> ساخت دسته مالی
                     </a>
                 <?php endif; ?>
                 <?php if ($u['role'] === 'admin'): ?>
-                    <a href="/admin/settings" class="btn btn-outline-secondary">
+                    <a href="/admin/settings" class="btn btn-soft">
                         <i class="bi bi-gear me-1"></i> تنظیمات
                     </a>
-                    <a href="/admin/audit" class="btn btn-outline-secondary">
+                    <a href="/admin/audit" class="btn btn-soft">
                         <i class="bi bi-journal-text me-1"></i> رویدادنگاری
                     </a>
                 <?php endif; ?>
@@ -137,7 +167,7 @@ document.addEventListener('DOMContentLoaded', function () {
         data: {
             labels: C.letters_by_month.labels,
             datasets: [{ label: 'نامه‌ها', data: C.letters_by_month.values,
-                backgroundColor: '#3b82f6', borderRadius: 6 }]
+                backgroundColor: '#0e6e74', borderRadius: 6 }]
         },
         options: {
             responsive: true,
@@ -151,7 +181,7 @@ document.addEventListener('DOMContentLoaded', function () {
         data: {
             labels: C.amounts_by_month.labels,
             datasets: [{ label: 'مبلغ', data: C.amounts_by_month.values,
-                borderColor: '#10b981', backgroundColor: 'rgba(16,185,129,0.1)',
+                borderColor: '#14808a', backgroundColor: 'rgba(20,128,138,0.10)',
                 fill: true, tension: 0.3, pointRadius: 4 }]
         },
         options: {
@@ -174,7 +204,7 @@ document.addEventListener('DOMContentLoaded', function () {
         data: {
             labels: C.batches_by_status.labels,
             datasets: [{ data: C.batches_by_status.values,
-                backgroundColor: ['#f59e0b', '#10b981', '#94a3b8'],
+                backgroundColor: ['#e8a13c', '#0e6e74', '#b3bcc7'],
                 borderWidth: 2, borderColor: '#fff' }]
         },
         options: {
@@ -191,7 +221,7 @@ document.addEventListener('DOMContentLoaded', function () {
         data: {
             labels: C.top_restaurants.labels,
             datasets: [{ label: 'مبلغ', data: C.top_restaurants.values,
-                backgroundColor: ['#8b5cf6','#a78bfa','#c4b5fd','#ddd6fe','#ede9fe'], borderRadius: 6 }]
+                backgroundColor: ['#0e6e74','#2c8b91','#5aa5aa','#8cc2c6','#b9dadd'], borderRadius: 6 }]
         },
         options: {
             indexAxis: 'y', responsive: true,
