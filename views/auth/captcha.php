@@ -25,7 +25,7 @@ $captchaImg   = '/captcha';
                autocorrect="off"
                autocapitalize="off"
                spellcheck="false"
-               maxlength="<?= (int) cfg('captcha_length', 5) + 1 ?>"
+               maxlength="<?= (int) cfg('captcha_length', 4) + 1 ?>"
                placeholder="کد را وارد کنید">
 
         <img src="<?= e($captchaImg) ?>?t=<?= time() ?>"

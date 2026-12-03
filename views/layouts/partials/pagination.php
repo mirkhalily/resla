@@ -18,7 +18,7 @@
         </li>
     </ul>
     <p class="text-center text-muted small mb-0">
-        نمایش <?= $result['from'] ?> تا <?= $result['to'] ?> از <?= number_format($result['total']) ?> مورد
+        نمایش <?= fa_digits($result['from']) ?> تا <?= fa_digits($result['to']) ?> از <?= money($result['total']) ?> مورد
     </p>
 </nav>
 <?php endif; ?>

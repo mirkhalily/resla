@@ -32,9 +32,9 @@
                     <?php else: ?>
                         <?php foreach ($result['data'] as $b): ?>
                             <tr>
-                                <td><code><?= e($b['batch_number']) ?></code></td>
+                                <td><code><?= fa_digits($b['batch_number']) ?></code></td>
                                 <td class="small"><?= jdate($b['period_from']) ?> — <?= jdate($b['period_to']) ?></td>
-                                <td><?= (int) $b['item_count'] ?></td>
+                                <td><?= fa_digits($b['item_count']) ?></td>
                                 <td><?= money($b['total_amount']) ?></td>
                                 <td><?= e($statusLabels[$b['status']] ?? $b['status']) ?></td>
                                 <td class="small text-muted"><?= jdate($b['exported_at'], 'Y/m/d H:i') ?></td>

@@ -35,7 +35,7 @@
                             <tbody>
                                 <?php foreach ($drafts as $b): ?>
                                     <tr>
-                                        <td><code><?= e($b['batch_number']) ?></code></td>
+                                        <td><code><?= fa_digits($b['batch_number']) ?></code></td>
                                         <td class="small"><?= jdate($b['period_from']) ?> — <?= jdate($b['period_to']) ?></td>
                                         <td><?= fa_digits((int) $b['item_count']) ?></td>
                                         <td><?= money($b['total_amount']) ?> ریال</td>

@@ -12,7 +12,7 @@
         </form>
 
         <div class="alert alert-info small">
-            <strong><?= count($employees) ?></strong> کارمند در <?= (int) $days ?> روز گذشته نامه نگرفته‌اند.
+            <strong><?= fa_digits(count($employees)) ?></strong> کارمند در <?= fa_digits($days) ?> روز گذشته نامه نگرفته‌اند.
         </div>
 
         <div class="table-responsive">
@@ -35,7 +35,7 @@
                                 <td><?= e($e['first_name'] . ' ' . $e['last_name']) ?></td>
                                 <td class="text-muted small"><?= e(\App\NationalId::mask($e['national_id'])) ?></td>
                                 <td><?= e($e['department'] ?? '—') ?></td>
-                                <td><?= (int) $e['family_count'] ?></td>
+                                <td><?= fa_digits($e['family_count']) ?></td>
                                 <td class="small">
                                     <?= $e['last_letter_date'] ? jdate($e['last_letter_date']) : '<span class="text-danger">هرگز</span>' ?>
                                 </td>

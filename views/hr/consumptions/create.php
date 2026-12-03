@@ -120,12 +120,12 @@ $selected = $letter ?? null;
             html += '<thead style="background:#f8fafc;"><tr><th>شماره</th><th>کارمند</th><th>کد ملی</th><th>رستوران</th><th>سقف</th><th>تاریخ</th><th></th></tr></thead><tbody>';
             res.items.forEach(function (item) {
                 html += '<tr>';
-                html += '<td><code>' + item.letter_number + '</code></td>';
+                html += '<td><code>' + faNum(item.letter_number) + '</code></td>';
                 html += '<td>' + item.employee_name + '</td>';
-                html += '<td class="small text-muted">' + item.national_id + '</td>';
+                html += '<td class="small text-muted">' + faNum(item.national_id) + '</td>';
                 html += '<td class="small">' + item.restaurant_name + '</td>';
                 html += '<td class="small">' + numberFormat(item.total_amount) + ' ریال</td>';
-                html += '<td class="small">' + item.issue_date + '</td>';
+                html += '<td class="small">' + faNum(item.issue_date) + '</td>';
                 html += '<td><a href="/hr/consumptions/create?letter_id=' + item.id + '" class="btn btn-sm btn-primary">انتخاب</a></td>';
                 html += '</tr>';
             });
@@ -135,6 +135,10 @@ $selected = $letter ?? null;
         .catch(function () {
             $results.innerHTML = '<div class="alert alert-danger">خطا در جستجو.</div>';
         });
+    }
+
+    function faNum(s) {
+        return String(s == null ? '' : s).replace(/[0-9]/g, function (d) { return '۰۱۲۳۴۵۶۷۸۹'[d]; });
     }
 
     function numberFormat(n) {

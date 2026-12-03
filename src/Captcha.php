@@ -3,7 +3,7 @@ namespace App;
 
 class Captcha
 {
-    private const CHARS = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
+    private const CHARS = '0123456789';
 
     public static function generate(): string
     {
@@ -27,7 +27,14 @@ class Captcha
             unset($_SESSION['_captcha_code'], $_SESSION['_captcha_time']);
             return false;
         }
-        $ok = hash_equals($_SESSION['_captcha_code'], strtoupper(trim($input)));
+        // نرمال‌سازی ارقام فارسی/عربی ورودی به انگلیسی
+        $input = strtr(trim((string) $input), [
+            '۰'=>'0','۱'=>'1','۲'=>'2','۳'=>'3','۴'=>'4',
+            '۵'=>'5','۶'=>'6','۷'=>'7','۸'=>'8','۹'=>'9',
+            '٠'=>'0','١'=>'1','٢'=>'2','٣'=>'3','٤'=>'4',
+            '٥'=>'5','٦'=>'6','٧'=>'7','٨'=>'8','٩'=>'9',
+        ]);
+        $ok = hash_equals($_SESSION['_captcha_code'], $input);
         unset($_SESSION['_captcha_code'], $_SESSION['_captcha_time']);
         return $ok;
     }

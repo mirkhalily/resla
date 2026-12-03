@@ -71,10 +71,10 @@ $emp = $employee;
                                             <?php if (\App\Auth::can('finance.view')): ?>
                                                 <a href="/finance/batches/<?= (int) $l['batch_id'] ?>"
                                                    class="text-decoration-none">
-                                                    <code><?= e($l['batch_number']) ?></code>
+                                                    <code><?= fa_digits($l['batch_number']) ?></code>
                                                 </a>
                                             <?php else: ?>
-                                                <code><?= e($l['batch_number']) ?></code>
+                                                <code><?= fa_digits($l['batch_number']) ?></code>
                                             <?php endif; ?>
                                         </div>
                                         <div class="small text-muted">

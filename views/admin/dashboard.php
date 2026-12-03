@@ -271,12 +271,16 @@ document.addEventListener('DOMContentLoaded', function () {
         boxHeight: 8
     };
 
+    function faNum(s) {
+        return String(s == null ? '' : s).replace(/[0-9]/g, function (d) { return '۰۱۲۳۴۵۶۷۸۹'[d]; });
+    }
+
     function moneyShort(v) {
         v = Number(v) || 0;
-        if (Math.abs(v) >= 1e9) return (v / 1e9).toFixed(1) + ' میلیارد';
-        if (Math.abs(v) >= 1e6) return (v / 1e6).toFixed(1) + ' میلیون';
-        if (Math.abs(v) >= 1e3) return (v / 1e3).toFixed(0) + ' هزار';
-        return String(Math.round(v));
+        if (Math.abs(v) >= 1e9) return faNum((v / 1e9).toFixed(1)) + ' میلیارد';
+        if (Math.abs(v) >= 1e6) return faNum((v / 1e6).toFixed(1)) + ' میلیون';
+        if (Math.abs(v) >= 1e3) return faNum((v / 1e3).toFixed(0)) + ' هزار';
+        return faNum(Math.round(v));
     }
 
     // ── نمودار ۱: صدور نامه (میله‌ای گرد) ──
@@ -293,10 +297,15 @@ document.addEventListener('DOMContentLoaded', function () {
         },
         options: {
             maintainAspectRatio: false,
-            plugins: { legend: { display: false }, tooltip: tooltipDefaults },
+            plugins: {
+                legend: { display: false },
+                tooltip: Object.assign({}, tooltipDefaults, {
+                    callbacks: { label: function (c) { return ' ' + faNum(c.parsed.y); } }
+                })
+            },
             scales: {
                 x: { grid: { display: false }, border: { display: false } },
-                y: { grid: { color: gridColor }, border: { display: false }, ticks: { precision: 0 } }
+                y: { grid: { color: gridColor }, border: { display: false }, ticks: { precision: 0, callback: function (v) { return faNum(v); } } }
             }
         }
     });
@@ -353,7 +362,9 @@ document.addEventListener('DOMContentLoaded', function () {
                     position: 'bottom',
                     labels: { usePointStyle: true, pointStyle: 'circle', boxWidth: 8, boxHeight: 8, padding: 10, font: { size: 9 } }
                 },
-                tooltip: tooltipDefaults
+                tooltip: Object.assign({}, tooltipDefaults, {
+                    callbacks: { label: function (c) { return ' ' + c.label + ': ' + faNum(c.parsed); } }
+                })
             }
         }
     });

@@ -8,7 +8,7 @@ $fmtBytes = function ($bytes): string {
     if ($bytes <= 0) return '—';
     $units = ['B', 'KB', 'MB', 'GB', 'TB'];
     $i = (int) floor(log($bytes, 1024));
-    return number_format($bytes / (1024 ** $i), 1) . ' ' . $units[$i];
+    return fa_digits(number_format($bytes / (1024 ** $i), 1)) . ' ' . $units[$i];
 };
 $tableLabels = [
     'users'              => 'کاربران',

@@ -104,7 +104,7 @@ if (!in_array($__theme, ['teal', 'navy', 'violet'], true)) { $__theme = 'teal'; 
         <div class="footer-version">
             <span class="version-chip">
                 <i class="bi bi-box-seam me-1"></i>
-                نسخهٔ <?= e(APP_VERSION) ?>
+                نسخهٔ <?= e(fa_digits(APP_VERSION)) ?>
             </span>
         </div>
     </footer>

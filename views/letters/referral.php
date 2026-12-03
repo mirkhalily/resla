@@ -78,7 +78,7 @@ $restaurantPhone   = fa_digits($letter['restaurant_phone'] ?? '');
 <html lang="fa" dir="rtl">
 <head>
     <meta charset="UTF-8">
-    <title><?= $isPreview ? 'پیش‌نمایش' : 'معرفی‌نامه' ?> <?= e($letter['letter_number']) ?></title>
+    <title><?= $isPreview ? 'پیش‌نمایش' : 'معرفی‌نامه' ?> <?= fa_digits($letter['letter_number']) ?></title>
     <style>
         @font-face { font-family:'Vazirmatn'; src:url('/assets/fonts/Vazirmatn-Regular.ttf') format('truetype'); }
         @font-face { font-family:'Vazirmatn'; src:url('/assets/fonts/Vazirmatn-Bold.ttf') format('truetype'); font-weight:bold; }

@@ -425,13 +425,5 @@ $u = \App\Auth::user();
             </div>
         </div>
 
-        <div class="help-tip mt-3">
-            <i class="bi bi-journal-text"></i>
-            <div>
-                برای مطالعهٔ راهنمای کامل و فنی، فایل <code>Docs/15-user-guide.md</code> در بستهٔ نرم‌افزار موجود است.
-                پشتیبانی: <code>dev@univ.ac.ir</code>
-            </div>
-        </div>
-
     </div>
 </div>

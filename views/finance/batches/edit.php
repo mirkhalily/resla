@@ -1,6 +1,6 @@
 <div class="card">
     <div class="card-header d-flex justify-content-between">
-        <span><i class="bi bi-pencil me-1"></i> ویرایش دسته‌ی <code><?= e($batch['batch_number']) ?></code></span>
+        <span><i class="bi bi-pencil me-1"></i> ویرایش دسته‌ی <code><?= fa_digits($batch['batch_number']) ?></code></span>
         <a href="/finance/batches/<?= (int) $batch['id'] ?>" class="btn btn-sm btn-outline-secondary">
             <i class="bi bi-arrow-right me-1"></i> بازگشت
         </a>

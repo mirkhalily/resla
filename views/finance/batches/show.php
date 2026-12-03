@@ -8,7 +8,7 @@ $isAdmin   = \App\Auth::hasRole('admin');
 ?>
 <div class="card">
     <div class="card-header d-flex justify-content-between align-items-center">
-        <span>دسته مالی <code><?= e($batch['batch_number']) ?></code></span>
+        <span>دسته مالی <code><?= fa_digits($batch['batch_number']) ?></code></span>
         <span class="badge bg-<?= $statusColors[$batch['status']] ?? 'secondary' ?>">
             <?= e($statusLabels[$batch['status']] ?? $batch['status']) ?>
         </span>

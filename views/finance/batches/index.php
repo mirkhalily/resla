@@ -74,7 +74,7 @@ $hasSort = !empty($_GET['sort']) || !empty($_GET['dir']);
                     <?php else: ?>
                         <?php foreach ($result['data'] as $b): ?>
                             <tr>
-                                <td><code><?= e($b['batch_number']) ?></code></td>
+                                <td><code><?= fa_digits($b['batch_number']) ?></code></td>
                                 <td class="small">
                                     <?= jdate($b['period_from']) ?> — <?= jdate($b['period_to']) ?>
                                 </td>

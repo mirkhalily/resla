@@ -29,7 +29,7 @@ return [
     'rate_letter_per_hour'   => 50,
 
     'password_min_length'    => 10,
-    'captcha_length'         => 5,
+    'captcha_length'         => 4,
     'captcha_expire_seconds' => 300,
 
     // ---------- کسب‌وکار (defaults قابل تغییر در DB) ----------

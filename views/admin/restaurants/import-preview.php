@@ -114,7 +114,7 @@ $importCount = $summary['new'] + $summary['update'];
                     <input type="hidden" name="token" value="<?= e($token) ?>">
                     <button class="btn btn-success btn-lg">
                         <i class="bi bi-check2-circle me-1"></i>
-                        تأیید و ایمپورت (<?= (int) $importCount ?> ردیف)
+                        تأیید و ایمپورت (<?= fa_digits($importCount) ?> ردیف)
                     </button>
                 </form>
             <?php endif; ?>

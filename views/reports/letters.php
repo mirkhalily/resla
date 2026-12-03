@@ -39,7 +39,7 @@
                     <?php else: ?>
                         <?php foreach ($result['data'] as $r): ?>
                             <tr>
-                                <td><code><?= e($r['letter_number']) ?></code></td>
+                                <td><code><?= fa_digits($r['letter_number']) ?></code></td>
                                 <td><?= e($r['employee_name_snapshot']) ?></td>
                                 <td><?= e($r['restaurant_name'] ?? '—') ?></td>
                                 <td><?= jdate($r['issue_date']) ?></td>

@@ -25,6 +25,10 @@
 </div>
 
 <script>
+    function faNum(s) {
+        return String(s == null ? '' : s).replace(/[0-9]/g, function (d) { return '۰۱۲۳۴۵۶۷۸۹'[d]; });
+    }
+
 (function () {
     var $input = document.getElementById('search-input');
     var $filter = document.getElementById('search-filter');
@@ -67,14 +71,14 @@
                     ? '<span class="badge bg-success">قابل صدور</span>'
                     : '<span class="badge bg-danger">در بازه نامه گرفته</span>';
                 var info = canIssue ? '' :
-                    '<div class="small text-danger">آخرین نامه: ' + (e.last_issue || '—') +
+                    '<div class="small text-danger">آخرین نامه: ' + (e.last_issue ? faNum(e.last_issue) : '—') +
                     ' — شماره: ' + (e.last_number || '—') + '</div>';
                 html += '<tr data-id="' + e.id + '" data-can="' + (canIssue ? '1' : '0') + '" '
                      + 'style="cursor:' + cursor + ';" ' + cls + '>';
                 html += '<td>' + e.name + info + '</td>';
-                html += '<td class="small text-muted">' + e.national_id + '</td>';
+                html += '<td class="small text-muted">' + faNum(e.national_id) + '</td>';
                 html += '<td class="small"><code>' + (e.personnel_code || '—') + '</code></td>';
-                html += '<td>' + e.family_count + '</td>';
+                html += '<td>' + faNum(e.family_count) + '</td>';
                 html += '<td>' + badge + '</td>';
                 html += '</tr>';
             });

@@ -268,7 +268,7 @@ $failedAttempts = $failedAttempts ?? 0;
                 <?php if ($showCaptcha): ?>
                     <div class="captcha-hint">
                         <i class="bi bi-shield-exclamation"></i>
-                        به دلیل <strong><?= (int) $failedAttempts ?></strong> تلاش ناموفق، لطفاً کد امنیتی را وارد کنید.
+                        به دلیل <strong><?= fa_digits($failedAttempts) ?></strong> تلاش ناموفق، لطفاً کد امنیتی را وارد کنید.
                     </div>
                     <?php require __DIR__ . '/captcha.php'; ?>
                 <?php endif; ?>
@@ -277,11 +277,6 @@ $failedAttempts = $failedAttempts ?? 0;
                     <i class="bi bi-box-arrow-in-left"></i> ورود به سامانه
                 </button>
             </form>
-
-            <div class="login-footer">
-                <i class="bi bi-shield-lock"></i>
-                این سامانه با Rate limit و لاگ امنیتی محافظت می‌شود
-            </div>
         </div>
     </div>
 
