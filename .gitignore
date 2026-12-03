@@ -18,3 +18,6 @@
 *.sql.gz
 .DS_Store
 Thumbs.db
+
+# بسته‌های ساخت در ریشه (نسخه‌های نهایی فقط در dist/)
+/resla-*.zip

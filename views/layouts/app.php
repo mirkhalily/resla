@@ -11,7 +11,7 @@ if (!in_array($__theme, ['teal', 'navy', 'violet'], true)) { $__theme = 'teal'; 
     <meta name="csrf-token" content="<?= e(csrf_token()) ?>">
     <title><?= e($title ?? 'سامانه معرفی نامه') ?> - <?= e(cfg('app_name')) ?></title>
 
-    <?php $__v = e(cfg('app_version')); ?>
+    <?php $__v = e(APP_VERSION); ?>
     <link href="/assets/css/bootstrap.rtl.min.css?v=<?= $__v ?>" rel="stylesheet">
     <link href="/assets/css/bootstrap-icons.css?v=<?= $__v ?>" rel="stylesheet">
     <link href="/assets/css/persian-datepicker.css?v=<?= $__v ?>" rel="stylesheet">
@@ -104,7 +104,7 @@ if (!in_array($__theme, ['teal', 'navy', 'violet'], true)) { $__theme = 'teal'; 
         <div class="footer-version">
             <span class="version-chip">
                 <i class="bi bi-box-seam me-1"></i>
-                نسخهٔ <?= e(cfg('app_version')) ?>
+                نسخهٔ <?= e(APP_VERSION) ?>
             </span>
         </div>
     </footer>
