@@ -45,17 +45,22 @@ RedirectMatch 403 ^/(config|src|routes|views|database|storage|scripts|vendor|Doc
 
 # ---------- ۶) فشرده‌سازی ----------
 <IfModule mod_deflate.c>
-    AddOutputFilterByType DEFLATE text/html text/plain text/xml text/css application/javascript application/json
+    AddOutputFilterByType DEFLATE text/html text/plain text/xml text/css application/javascript application/json image/svg+xml
 </IfModule>
 
 # ---------- ۷) کش استاتیک ----------
+# فایل‌های استاتیک با ?v= نسخه‌دار می‌شوند → کش بلندمدت امن است
 <IfModule mod_expires.c>
     ExpiresActive On
-    ExpiresByType image/png   "access plus 30 days"
-    ExpiresByType image/svg+xml "access plus 30 days"
-    ExpiresByType font/ttf    "access plus 30 days"
-    ExpiresByType text/css    "access plus 30 days"
-    ExpiresByType application/javascript "access plus 30 days"
+    ExpiresByType image/png         "access plus 30 days"
+    ExpiresByType image/jpeg        "access plus 30 days"
+    ExpiresByType image/webp        "access plus 30 days"
+    ExpiresByType image/svg+xml     "access plus 30 days"
+    ExpiresByType image/x-icon      "access plus 30 days"
+    ExpiresByType font/ttf          "access plus 1 year"
+    ExpiresByType font/woff2        "access plus 1 year"
+    ExpiresByType text/css          "access plus 1 year"
+    ExpiresByType application/javascript "access plus 1 year"
 </IfModule>
 
 # ---------- ۸) آپلود ----------

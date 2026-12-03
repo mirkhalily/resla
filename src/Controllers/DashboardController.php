@@ -2,11 +2,7 @@
 namespace App\Controllers;
 
 use App\Auth;
-use App\Models\Consumption;
-use App\Models\Employee;
-use App\Models\FinanceBatch;
 use App\Models\Period;
-use App\Models\ReferralLetter;
 use App\Models\Setting;
 use App\Database;
 
@@ -23,30 +19,16 @@ class DashboardController
         if (!$user) redirect('/login');
 
         $activePeriod = Period::active();
+        $settings     = Setting::get();
 
-        $stats = [
-            'employees'        => Employee::activeCount(),
-            'letters_in_period'=> $this->lettersInPeriod($activePeriod),
-            'used_letters'     => Consumption::confirmedCount(),
-            'draft_batches'    => FinanceBatch::draftCount(),
-            'sent_to_finance'  => $this->sentToFinanceCount(),
-            'users'            => $this->userCount(),
-        ];
+        // ⚡ همهٔ آمارها در ۲ کوئری (قبلاً ۸ کوئری جدا)
+        [$stats, $pendingFinance, $unusedLetters] = $this->statsSummary($activePeriod);
 
-        $settings = Setting::get();
+        // ⚡ نمودارها با کش ۱۰ دقیقه‌ای
+        $chartData = $this->chartDataCached();
 
-        $chartData = [
-            'letters_by_month'  => $this->getMonthlyStats('referral_letters', 'issue_date', 'COUNT(*)'),
-            'amounts_by_month'  => $this->getMonthlyStats('consumption_records', 'visit_date', 'COALESCE(SUM(amount_used), 0)', "status = 'confirmed'"),
-            'batches_by_status' => $this->getBatchesByStatus(),
-            'top_restaurants'   => $this->getTopRestaurants(),
-        ];
-
-        // ⚡ داده‌های تکمیلی داشبورد
-        $periodInfo     = $this->periodProgress($activePeriod);
-        $pendingFinance = $this->pendingFinanceSummary();
-        $unusedLetters  = $this->unusedLettersCount($activePeriod);
-        $recentLetters  = $this->recentLetters(6);
+        $periodInfo    = $this->periodProgress($activePeriod);
+        $recentLetters = $this->recentLetters(6);
 
         view_layout('app', 'admin.dashboard', [
             'stats'          => $stats,
@@ -59,6 +41,95 @@ class DashboardController
             'chartData'      => $chartData,
             'title'          => 'داشبورد',
         ]);
+    }
+
+    /**
+     * ⚡ خلاصهٔ همهٔ آمارهای داشبورد در ۲ کوئری
+     * @return array{0: array, 1: array, 2: int} [stats, pendingFinance, unusedLetters]
+     */
+    private function statsSummary(?array $period): array
+    {
+        // کوئری ۱: آمارهای مستقل از دوره
+        $row = Database::selectOne(
+            "SELECT
+                (SELECT COUNT(*) FROM employees WHERE is_active = TRUE AND deleted_at IS NULL) AS employees,
+                (SELECT COUNT(*) FROM consumption_records WHERE status = 'confirmed' AND deleted_at IS NULL) AS used_letters,
+                (SELECT COUNT(*) FROM finance_batches WHERE status = 'draft') AS draft_batches,
+                (SELECT COUNT(*) FROM finance_batches WHERE status = 'sent') AS sent_to_finance,
+                (SELECT COUNT(*) FROM users WHERE deleted_at IS NULL AND is_active = TRUE) AS users,
+                (SELECT COUNT(*) FROM consumption_records cr
+                  WHERE cr.deleted_at IS NULL AND cr.status = 'confirmed'
+                    AND NOT EXISTS (SELECT 1 FROM finance_batch_items fbi WHERE fbi.consumption_record_id = cr.id)) AS pending_count,
+                (SELECT COALESCE(SUM(cr.amount_used), 0) FROM consumption_records cr
+                  WHERE cr.deleted_at IS NULL AND cr.status = 'confirmed'
+                    AND NOT EXISTS (SELECT 1 FROM finance_batch_items fbi WHERE fbi.consumption_record_id = cr.id)) AS pending_amount"
+        ) ?? [];
+
+        // کوئری ۲: آمارهای وابسته به دورهٔ فعال
+        $lettersInPeriod = 0;
+        $unusedLetters   = 0;
+
+        if ($period) {
+            $prow = Database::selectOne(
+                "SELECT
+                    (SELECT COUNT(*) FROM referral_letters
+                      WHERE deleted_at IS NULL AND status IN ('issued','printed')
+                        AND issue_date::date BETWEEN :start AND :end) AS letters_in_period,
+                    (SELECT COUNT(*) FROM referral_letters rl
+                      WHERE rl.deleted_at IS NULL AND rl.status IN ('issued','printed')
+                        AND rl.issue_date::date BETWEEN :start AND :end
+                        AND NOT EXISTS (
+                            SELECT 1 FROM consumption_records cr
+                            WHERE cr.referral_letter_id = rl.id AND cr.deleted_at IS NULL)) AS unused_letters",
+                ['start' => $period['start_date'], 'end' => $period['end_date']]
+            ) ?? [];
+            $lettersInPeriod = (int) ($prow['letters_in_period'] ?? 0);
+            $unusedLetters   = (int) ($prow['unused_letters'] ?? 0);
+        }
+
+        $stats = [
+            'employees'         => (int) ($row['employees'] ?? 0),
+            'letters_in_period' => $lettersInPeriod,
+            'used_letters'      => (int) ($row['used_letters'] ?? 0),
+            'draft_batches'     => (int) ($row['draft_batches'] ?? 0),
+            'sent_to_finance'   => (int) ($row['sent_to_finance'] ?? 0),
+            'users'             => (int) ($row['users'] ?? 0),
+        ];
+
+        $pendingFinance = [
+            'count'  => (int) ($row['pending_count'] ?? 0),
+            'amount' => (float) ($row['pending_amount'] ?? 0),
+        ];
+
+        return [$stats, $pendingFinance, $unusedLetters];
+    }
+
+    /**
+     * ⚡ دادهٔ نمودارها با کش فایلی ۱۰ دقیقه‌ای (storage/cache)
+     */
+    private function chartDataCached(): array
+    {
+        $cacheDir  = __DIR__ . '/../../storage/cache';
+        $cacheFile = $cacheDir . '/dashboard-charts.json';
+
+        if (is_file($cacheFile) && (time() - (int) filemtime($cacheFile)) < 600) {
+            $cached = json_decode((string) file_get_contents($cacheFile), true);
+            if (is_array($cached) && isset($cached['letters_by_month'])) {
+                return $cached;
+            }
+        }
+
+        $data = [
+            'letters_by_month'  => $this->getMonthlyStats('referral_letters', 'issue_date', 'COUNT(*)'),
+            'amounts_by_month'  => $this->getMonthlyStats('consumption_records', 'visit_date', 'COALESCE(SUM(amount_used), 0)', "status = 'confirmed'"),
+            'batches_by_status' => $this->getBatchesByStatus(),
+            'top_restaurants'   => $this->getTopRestaurants(),
+        ];
+
+        if (!is_dir($cacheDir)) @mkdir($cacheDir, 0775, true);
+        @file_put_contents($cacheFile, json_encode($data, JSON_UNESCAPED_UNICODE), LOCK_EX);
+
+        return $data;
     }
 
     /**
@@ -82,48 +153,6 @@ class DashboardController
     }
 
     /**
-     * مصرف‌های تأییدشده که هنوز در هیچ دستهٔ مالی نیستند
-     */
-    private function pendingFinanceSummary(): array
-    {
-        $row = Database::selectOne(
-            "SELECT COUNT(*) AS c, COALESCE(SUM(cr.amount_used), 0) AS total
-             FROM consumption_records cr
-             WHERE cr.deleted_at IS NULL
-               AND cr.status = 'confirmed'
-               AND NOT EXISTS (
-                   SELECT 1 FROM finance_batch_items fbi
-                   WHERE fbi.consumption_record_id = cr.id
-               )"
-        );
-        return [
-            'count'  => (int) ($row['c'] ?? 0),
-            'amount' => (float) ($row['total'] ?? 0),
-        ];
-    }
-
-    /**
-     * نامه‌های دورهٔ فعال بدون مصرف
-     */
-    private function unusedLettersCount(?array $period): int
-    {
-        if (!$period) return 0;
-        $row = Database::selectOne(
-            "SELECT COUNT(*) AS c
-             FROM referral_letters rl
-             WHERE rl.deleted_at IS NULL
-               AND rl.status IN ('issued','printed')
-               AND rl.issue_date::date BETWEEN :start AND :end
-               AND NOT EXISTS (
-                   SELECT 1 FROM consumption_records cr
-                   WHERE cr.referral_letter_id = rl.id AND cr.deleted_at IS NULL
-               )",
-            ['start' => $period['start_date'], 'end' => $period['end_date']]
-        );
-        return (int) ($row['c'] ?? 0);
-    }
-
-    /**
      * آخرین معرفی‌نامه‌ها
      */
     private function recentLetters(int $limit): array
@@ -139,33 +168,6 @@ class DashboardController
              ORDER BY rl.issue_date DESC
              LIMIT {$limit}"
         );
-    }
-
-    private function userCount(): int
-    {
-        $row = Database::selectOne("SELECT COUNT(*) AS c FROM users WHERE deleted_at IS NULL AND is_active = TRUE");
-        return (int) ($row['c'] ?? 0);
-    }
-
-    private function lettersInPeriod(?array $period): int
-    {
-        if (!$period) return 0;
-        $row = Database::selectOne(
-            "SELECT COUNT(*) AS c FROM referral_letters
-             WHERE deleted_at IS NULL
-               AND status IN ('issued','printed')
-               AND issue_date::date BETWEEN :start AND :end",
-            ['start' => $period['start_date'], 'end' => $period['end_date']]
-        );
-        return (int) ($row['c'] ?? 0);
-    }
-
-    private function sentToFinanceCount(): int
-    {
-        $row = Database::selectOne(
-            "SELECT COUNT(*) AS c FROM finance_batches WHERE status = 'sent'"
-        );
-        return (int) ($row['c'] ?? 0);
     }
 
     private function getMonthlyStats(string $table, string $dateCol, string $agg, string $extraWhere = ''): array

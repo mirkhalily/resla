@@ -6,9 +6,11 @@
 # ─── فایل‌های زمان اجرا (لاگ، موقت، آپلودی) ───
 /storage/logs/*
 /storage/tmp/*
+/storage/cache/*
 /uploads/*
 !/storage/logs/.gitkeep
 !/storage/tmp/.gitkeep
+!/storage/cache/.gitkeep
 !/uploads/.gitkeep
 
 # ─── لاگ‌ها و فایل‌های سیستمی ───

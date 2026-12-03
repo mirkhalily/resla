@@ -40,5 +40,15 @@ try {
     error_log('[Cleanup] login_attempts purge failed: ' . $e->getMessage());
 }
 
+// ۳) پاک‌سازی کش نمودارهای داشبورد
+$removedCache = 0;
+$cacheDir = dirname(__DIR__) . '/storage/cache';
+if (is_dir($cacheDir)) {
+    foreach (glob($cacheDir . '/*.json') ?: [] as $path) {
+        if (is_file($path) && @unlink($path)) $removedCache++;
+    }
+}
+
 echo 'فایل‌های موقت حذف‌شده: ' . $removedFiles
-   . ' | تلاش‌های ورود پاک‌شده: ' . $removedAttempts;
+   . ' | تلاش‌های ورود پاک‌شده: ' . $removedAttempts
+   . ' | کش‌ها پاک‌شده: ' . $removedCache;

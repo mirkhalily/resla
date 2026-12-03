@@ -283,6 +283,9 @@ psql -U <user> -d <db> -f database/migration_employee_extra.sql        # employe
 psql -U <user> -d <db> -f database/migration_add_gender.sql            # employees.gender + gender_snapshot
 psql -U <user> -d <db> -f database/migration_periods.sql               # جدول periods + referral_letters.period_id
 psql -U <user> -d <db> -f database/migration_reprints.sql              # جدول letter_reprints
+psql -U <user> -d <db> -f database/migration_user_permissions.sql     # ستون user_permissions در users
+psql -U <user> -d <db> -f database/migration_ui_settings.sql          # ui_theme + letter_gap_*
+psql -U <user> -d <db> -f database/migration_search_indexes.sql       # ایندکس‌های pg_trgm (اختیاری)
 ```
 
 در محیط Docker:

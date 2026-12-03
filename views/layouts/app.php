@@ -11,10 +11,11 @@ if (!in_array($__theme, ['teal', 'navy', 'violet'], true)) { $__theme = 'teal'; 
     <meta name="csrf-token" content="<?= e(csrf_token()) ?>">
     <title><?= e($title ?? 'سامانه معرفی نامه') ?> - <?= e(cfg('app_name')) ?></title>
 
-    <link href="/assets/css/bootstrap.rtl.min.css" rel="stylesheet">
-    <link href="/assets/css/bootstrap-icons.css" rel="stylesheet">
-    <link href="/assets/css/persian-datepicker.css" rel="stylesheet">
-    <link href="/assets/css/app.css" rel="stylesheet">
+    <?php $__v = e(cfg('app_version')); ?>
+    <link href="/assets/css/bootstrap.rtl.min.css?v=<?= $__v ?>" rel="stylesheet">
+    <link href="/assets/css/bootstrap-icons.css?v=<?= $__v ?>" rel="stylesheet">
+    <link href="/assets/css/persian-datepicker.css?v=<?= $__v ?>" rel="stylesheet">
+    <link href="/assets/css/app.css?v=<?= $__v ?>" rel="stylesheet">
     <style>
         /* ═══ ساختار برای چسبیدن footer به پایین ═══ */
         html, body {
@@ -109,11 +110,11 @@ if (!in_array($__theme, ['teal', 'navy', 'violet'], true)) { $__theme = 'teal'; 
     </footer>
 </div>
 
-<script src="/assets/js/jquery.min.js"></script>
-<script src="/assets/js/bootstrap.bundle.min.js"></script>
-<script src="/assets/js/chart.umd.min.js"></script>
-<script src="/assets/js/persian-datepicker.js"></script>
-<script src="/assets/js/app.js"></script>
+<script src="/assets/js/jquery.min.js?v=<?= $__v ?>"></script>
+<script src="/assets/js/bootstrap.bundle.min.js?v=<?= $__v ?>"></script>
+<script src="/assets/js/chart.umd.min.js?v=<?= $__v ?>"></script>
+<script src="/assets/js/persian-datepicker.js?v=<?= $__v ?>"></script>
+<script src="/assets/js/app.js?v=<?= $__v ?>"></script>
 <script>
     if (window.initPersianDatepickers) window.initPersianDatepickers();
 </script>

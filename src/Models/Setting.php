@@ -11,8 +11,14 @@ class Setting extends BaseModel
     /**
      * خواندن تنظیمات (singleton)
      */
+    private static ?array $memo = null;
+
     public static function get(): array
     {
+        if (self::$memo !== null) {
+            return self::$memo;
+        }
+
         $row = Database::selectOne("SELECT * FROM settings WHERE id = 1");
 
         if (!$row) {
@@ -20,7 +26,7 @@ class Setting extends BaseModel
             $row = Database::selectOne("SELECT * FROM settings WHERE id = 1");
         }
 
-        return $row ?? [
+        return self::$memo = ($row ?? [
             'id' => 1,
             'period_days' => 180,
             'default_amount_per_person' => 0,
@@ -54,7 +60,7 @@ class Setting extends BaseModel
             'letter_gap_bottom'       => 84,
             // ⚡ تم رابط کاربری
             'ui_theme'                => 'teal',
-        ];
+        ]);
     }
 
     public static function updateSettings(array $data, ?int $byUserId = null): void
@@ -85,6 +91,8 @@ class Setting extends BaseModel
 
         $sets = implode(', ', array_map(fn($c) => "{$c} = :{$c}", array_keys($filtered)));
         Database::execute("UPDATE settings SET {$sets} WHERE id = 1", $filtered);
+
+        self::$memo = null; // باطل‌سازی کش درخواستی
     }
 
     /**
