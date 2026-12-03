@@ -1,7 +1,10 @@
 <?php
 $statusLabels = ['draft'=>'پیش‌نویس','sent'=>'ارسال شده','canceled'=>'ابطال'];
 $statusColors = ['draft'=>'warning','sent'=>'success','canceled'=>'secondary'];
-$isAdmin = \App\Auth::hasRole('admin');
+$canEdit   = \App\Auth::can('finance.edit');
+$canSend   = \App\Auth::can('finance.send');
+$canDelete = \App\Auth::can('finance.delete');
+$isAdmin   = \App\Auth::hasRole('admin');
 ?>
 <div class="card">
     <div class="card-header d-flex justify-content-between align-items-center">
@@ -58,24 +61,30 @@ $isAdmin = \App\Auth::hasRole('admin');
         </a>
 
         <?php if ($batch['status'] === 'draft'): ?>
-            <a href="/finance/batches/<?= (int) $batch['id'] ?>/edit" class="btn btn-outline-primary btn-sm">
-                <i class="bi bi-pencil me-1"></i> ویرایش
-            </a>
-            <form method="POST" action="/finance/batches/<?= (int) $batch['id'] ?>/send"
-                  onsubmit="return confirm('بعد از ارسال، رکوردها هرگز در دسته‌ی دیگری نخواهند بود. مطمئنید؟')">
-                <?= csrf_field() ?>
-                <button class="btn btn-success btn-sm">
-                    <i class="bi bi-send me-1"></i> ارسال به مالی
-                </button>
-            </form>
-            <form method="POST" action="/finance/batches/<?= (int) $batch['id'] ?>/cancel"
-                  onsubmit="return confirm('ابطال شود؟')">
-                <?= csrf_field() ?>
-                <input type="hidden" name="reason" value="ابطال دستی">
-                <button class="btn btn-outline-warning btn-sm">
-                    <i class="bi bi-x-circle me-1"></i> ابطال
-                </button>
-            </form>
+            <?php if ($canEdit): ?>
+                <a href="/finance/batches/<?= (int) $batch['id'] ?>/edit" class="btn btn-outline-primary btn-sm">
+                    <i class="bi bi-pencil me-1"></i> ویرایش
+                </a>
+            <?php endif; ?>
+            <?php if ($canSend): ?>
+                <form method="POST" action="/finance/batches/<?= (int) $batch['id'] ?>/send"
+                      onsubmit="return confirm('بعد از ارسال، رکوردها هرگز در دسته‌ی دیگری نخواهند بود. مطمئنید؟')">
+                    <?= csrf_field() ?>
+                    <button class="btn btn-success btn-sm">
+                        <i class="bi bi-send me-1"></i> ارسال به مالی
+                    </button>
+                </form>
+            <?php endif; ?>
+            <?php if ($canDelete): ?>
+                <form method="POST" action="/finance/batches/<?= (int) $batch['id'] ?>/cancel"
+                      onsubmit="return confirm('ابطال شود؟')">
+                    <?= csrf_field() ?>
+                    <input type="hidden" name="reason" value="ابطال دستی">
+                    <button class="btn btn-outline-warning btn-sm">
+                        <i class="bi bi-x-circle me-1"></i> ابطال
+                    </button>
+                </form>
+            <?php endif; ?>
         <?php endif; ?>
 
         <?php if ($batch['status'] === 'sent'): ?>
@@ -84,7 +93,7 @@ $isAdmin = \App\Auth::hasRole('admin');
             </span>
         <?php endif; ?>
 
-        <?php if ($batch['status'] === 'draft' || $isAdmin): ?>
+        <?php if ($canDelete && ($batch['status'] === 'draft' || $isAdmin)): ?>
             <form method="POST" action="/finance/batches/<?= (int) $batch['id'] ?>/delete"
                   class="ms-auto"
                   onsubmit="return confirm('⚠️ حذف این دسته برای همیشه. مطمئنید؟')">

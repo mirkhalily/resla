@@ -75,7 +75,7 @@ $hasConsumption = !empty($l['has_consumption']);
         </form>
 
         <!-- ═══════ حذف (خارج از فرم اصلی) ═══════ -->
-        <?php if (!$hasConsumption): ?>
+        <?php if (!$hasConsumption && \App\Auth::can('letters.delete')): ?>
             <div class="mt-4 pt-3 border-top">
                 <form method="POST" action="/hr/letters/<?= (int) $l['id'] ?>/admin-delete"
                       onsubmit="return confirm('آیا مطمئنید این نامه برای همیشه حذف شود؟')">

@@ -10,9 +10,11 @@ $hasSort = !empty($_GET['sort']) || !empty($_GET['dir']);
             <i class="bi bi-person-badge me-1"></i> کاربران
             <span class="badge bg-secondary ms-2"><?= fa_digits($result['total']) ?></span>
         </span>
-        <a href="/admin/users/create" class="btn btn-sm btn-primary">
-            <i class="bi bi-plus-lg me-1"></i> افزودن
-        </a>
+        <?php if (\App\Auth::can('users.manage')): ?>
+            <a href="/admin/users/create" class="btn btn-sm btn-primary">
+                <i class="bi bi-plus-lg me-1"></i> افزودن
+            </a>
+        <?php endif; ?>
     </div>
 
     <div class="card-body">
@@ -111,6 +113,7 @@ $hasSort = !empty($_GET['sort']) || !empty($_GET['dir']);
                                     <?= $usr['last_login_at'] ? jdate($usr['last_login_at'], 'Y/m/d H:i') : '—' ?>
                                 </td>
                                 <td class="text-end text-nowrap">
+                                    <?php if (\App\Auth::can('users.manage')): ?>
                                     <a href="/admin/users/<?= (int) $usr['id'] ?>/edit"
                                        class="btn btn-sm btn-outline-primary" title="ویرایش">
                                         <i class="bi bi-pencil"></i>
@@ -131,6 +134,7 @@ $hasSort = !empty($_GET['sort']) || !empty($_GET['dir']);
                                             <i class="bi bi-x-lg"></i>
                                         </button>
                                     </form>
+                                    <?php endif; ?>
                                 </td>
                             </tr>
                         <?php endforeach; ?>

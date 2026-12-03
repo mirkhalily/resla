@@ -68,10 +68,14 @@ $emp = $employee;
                                 <td>
                                     <?php if (!empty($l['batch_id'])): ?>
                                         <div class="small">
-                                            <a href="/finance/batches/<?= (int) $l['batch_id'] ?>"
-                                               class="text-decoration-none">
+                                            <?php if (\App\Auth::can('finance.view')): ?>
+                                                <a href="/finance/batches/<?= (int) $l['batch_id'] ?>"
+                                                   class="text-decoration-none">
+                                                    <code><?= e($l['batch_number']) ?></code>
+                                                </a>
+                                            <?php else: ?>
                                                 <code><?= e($l['batch_number']) ?></code>
-                                            </a>
+                                            <?php endif; ?>
                                         </div>
                                         <div class="small text-muted">
                                             <span class="badge bg-<?= $batchColors[$l['batch_status']] ?? 'secondary' ?>">
@@ -86,8 +90,10 @@ $emp = $employee;
                                     <?php endif; ?>
                                 </td>
                                 <td class="text-end">
-                                    <a href="/hr/letters/<?= (int) $l['id'] ?>"
-                                       class="btn btn-sm btn-outline-primary">مشاهده</a>
+                                    <?php if (\App\Auth::can('letters.view')): ?>
+                                        <a href="/hr/letters/<?= (int) $l['id'] ?>"
+                                           class="btn btn-sm btn-outline-primary">مشاهده</a>
+                                    <?php endif; ?>
                                 </td>
                             </tr>
                         <?php endforeach; ?>

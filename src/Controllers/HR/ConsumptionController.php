@@ -2,6 +2,7 @@
 namespace App\Controllers\HR;
 
 use App\Auth;
+use App\AuditLog;
 use App\Csrf;
 use App\Flash;
 use App\Models\Consumption;
@@ -163,6 +164,38 @@ class ConsumptionController
         } else {
             Flash::success('رکورد رد شد.');
         }
+        redirect('/hr/consumptions');
+    }
+
+    /**
+     * حذف رکورد مصرف (فقط خارج از دسته‌های مالی) — مجوز consumptions.delete
+     */
+    public function destroy(string $id): void
+    {
+        Csrf::check();
+
+        $id = (int) $id;
+        $cr = Consumption::find($id);
+
+        if (!$cr) {
+            Flash::error('رکورد مصرف یافت نشد.');
+            redirect('/hr/consumptions');
+        }
+
+        if (Consumption::isInBatch($id)) {
+            Flash::error('این رکورد در دستهٔ مالی ثبت شده است؛ ابتدا آن را از دسته حذف کنید.');
+            redirect('/hr/consumptions');
+        }
+
+        Consumption::delete($id);
+
+        AuditLog::record(
+            'consumption.deleted', 'Consumption', $id,
+            $cr, null,
+            'success', 'حذف رکورد مصرف'
+        );
+
+        Flash::success('رکورد مصرف حذف شد.');
         redirect('/hr/consumptions');
     }
 }

@@ -1,3 +1,8 @@
+<?php
+// ═══ تم فعال رابط کاربری ═══
+$__theme = \App\Models\Setting::get()['ui_theme'] ?? 'teal';
+if (!in_array($__theme, ['teal', 'navy', 'violet'], true)) { $__theme = 'teal'; }
+?>
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
@@ -60,12 +65,23 @@
             color: #94a3b8;
             letter-spacing: 0.3px;
         }
+        .app-footer .footer-version { margin-top: 6px; }
+        .app-footer .version-chip {
+            display: inline-block;
+            padding: 2px 12px;
+            border-radius: 999px;
+            background: var(--accent-softer, #f2f8f8);
+            color: var(--accent, #0e6e74);
+            border: 1px solid var(--accent-soft, #e7f2f3);
+            font-size: 10px;
+            font-weight: 600;
+        }
         @media print {
             .app-footer { display: none !important; }
         }
     </style>
 </head>
-<body>
+<body class="theme-<?= e($__theme) ?>">
 
 <?php require __DIR__ . '/partials/sidebar.php'; ?>
 
@@ -83,6 +99,12 @@
         </div>
         <div class="footer-line2">
             Copyright © 2026-2036 Information Technology of IAUYazd All Rights Reserved. Developer: Mirkhalili
+        </div>
+        <div class="footer-version">
+            <span class="version-chip">
+                <i class="bi bi-box-seam me-1"></i>
+                نسخهٔ <?= e(cfg('app_version')) ?>
+            </span>
         </div>
     </footer>
 </div>

@@ -12,9 +12,11 @@ $hasSort = !empty($_GET['sort']) || !empty($_GET['dir']);
             <i class="bi bi-receipt me-1"></i> استفاده شده‌ها
             <span class="badge bg-secondary ms-2"><?= fa_digits($result['total']) ?></span>
         </span>
-        <a href="/hr/consumptions/create" class="btn btn-sm btn-primary">
-            <i class="bi bi-plus-lg me-1"></i> ثبت استفاده
-        </a>
+        <?php if (\App\Auth::can('consumptions.edit')): ?>
+            <a href="/hr/consumptions/create" class="btn btn-sm btn-primary">
+                <i class="bi bi-plus-lg me-1"></i> ثبت استفاده
+            </a>
+        <?php endif; ?>
     </div>
 
     <div class="card-body">
@@ -141,6 +143,16 @@ $hasSort = !empty($_GET['sort']) || !empty($_GET['dir']);
                                                 </form>
                                             </div>
                                         </div>
+                                    <?php endif; ?>
+
+                                    <?php if (empty($cr['in_batch']) && \App\Auth::can('consumptions.delete')): ?>
+                                        <form method="POST" action="/hr/consumptions/<?= (int) $cr['id'] ?>/delete"
+                                              class="d-inline" onsubmit="return confirm('این رکورد مصرف برای همیشه حذف شود؟')">
+                                            <?= csrf_field() ?>
+                                            <button class="btn btn-sm btn-outline-danger" title="حذف">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </form>
                                     <?php endif; ?>
                                 </td>
                             </tr>

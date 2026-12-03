@@ -11,6 +11,7 @@ if (is_bool($rawValidity)) {
     $validityEnabled = in_array(strtolower((string) $rawValidity), ['1', 't', 'true', 'on', 'yes'], true);
 }
 $validityDays = (int) ($s['letter_validity_days'] ?? 15);
+$currentTheme  = in_array($s['ui_theme'] ?? '', ['teal', 'navy', 'violet'], true) ? $s['ui_theme'] : 'teal';
 ?>
 
 <style>
@@ -20,6 +21,37 @@ $validityDays = (int) ($s['letter_validity_days'] ?? 15);
     #settings-form .tab-pane > .d-flex:first-child,
     #settings-form .tab-pane > .alert:first-child { margin-top: 0 !important; }
     #settings-save-bar { margin-top: 1.25rem !important; padding-top: 1rem !important; }
+
+    /* ═══ انتخاب تم ═══ */
+    .theme-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
+    .theme-card {
+        position: relative;
+        border: 2px solid var(--border, #e5e7eb);
+        border-radius: 12px;
+        padding: 14px;
+        cursor: pointer;
+        transition: border-color .15s ease, box-shadow .15s ease;
+        background: #fff;
+    }
+    .theme-card:hover { border-color: #cbd5e1; }
+    .theme-card input { position: absolute; opacity: 0; pointer-events: none; }
+    .theme-card.selected {
+        border-color: var(--accent, #0e6e74);
+        box-shadow: 0 0 0 3px var(--accent-softer, #f2f8f8);
+    }
+    .theme-card .swatches { display: flex; gap: 6px; margin-bottom: 10px; }
+    .theme-card .swatches span {
+        width: 26px; height: 26px; border-radius: 8px; display: inline-block;
+    }
+    .theme-card .theme-name { font-weight: 700; font-size: 13px; }
+    .theme-card .theme-desc { font-size: 11px; color: var(--text-3, #8b95a3); margin-top: 2px; }
+    .theme-card .check-badge {
+        position: absolute; top: 10px; left: 10px;
+        width: 22px; height: 22px; border-radius: 50%;
+        background: var(--accent, #0e6e74); color: #fff;
+        display: none; align-items: center; justify-content: center; font-size: 12px;
+    }
+    .theme-card.selected .check-badge { display: inline-flex; }
 
     #preview-frame {
         width: 100%;
@@ -114,6 +146,16 @@ $validityDays = (int) ($s['letter_validity_days'] ?? 15);
             <li class="nav-item" role="presentation">
                 <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-footer" type="button">
                     <i class="bi bi-bookmark me-1"></i> پاورقی
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-gaps" type="button">
+                    <i class="bi bi-arrows-expand me-1"></i> فاصله‌گذاری چاپ
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-theme" type="button">
+                    <i class="bi bi-palette me-1"></i> ظاهر
                 </button>
             </li>
             <li class="nav-item" role="presentation">
@@ -406,6 +448,89 @@ $validityDays = (int) ($s['letter_validity_days'] ?? 15);
                     </div>
                 </div>
 
+                <!-- ═══ تب: فاصله‌گذاری چاپ نامه ═══ -->
+                <div class="tab-pane fade" id="tab-gaps">
+                    <div class="alert alert-info py-2 small">
+                        <i class="bi bi-info-circle me-1"></i>
+                        مقادیر به <strong>پیکسل</strong> هستند (بین ۰ تا ۳۰۰). تغییرات با «ذخیره تنظیمات» اعمال و در چاپ نامه لحاظ می‌شود؛
+                        پیش‌نمایش زنده در همین صفحه نیز به‌روز می‌شود.
+                    </div>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">فاصلهٔ پس از سربرگ نامه</label>
+                            <input type="number" name="letter_gap_header" min="0" max="300" step="2"
+                                   value="<?= (int) ($s['letter_gap_header'] ?? 30) ?>" class="form-control">
+                            <div class="form-text">فاصلهٔ بین سربرگ و متن/جدول نامه — پیش‌فرض: ۳۰</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">فاصلهٔ اضافی پس از جدول اطلاعات</label>
+                            <input type="number" name="letter_gap_table" min="0" max="300" step="2"
+                                   value="<?= (int) ($s['letter_gap_table'] ?? 0) ?>" class="form-control">
+                            <div class="form-text">فاصلهٔ اضافی بین جدول مشخصات و بخش نکات — پیش‌فرض: ۰</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">فاصلهٔ پیش از امضای مدیرعامل</label>
+                            <input type="number" name="letter_gap_signature" min="0" max="300" step="2"
+                                   value="<?= (int) ($s['letter_gap_signature'] ?? 20) ?>" class="form-control">
+                            <div class="form-text">فاصلهٔ بین متن نکات و بخش امضا — پیش‌فرض: ۲۰</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">فاصلهٔ امضا تا خطوط انتهایی</label>
+                            <input type="number" name="letter_gap_bottom" min="0" max="300" step="2"
+                                   value="<?= (int) ($s['letter_gap_bottom'] ?? 84) ?>" class="form-control">
+                            <div class="form-text">فاصلهٔ بین امضا و خطوط «نام و نام خانوادگی / تاریخ مراجعه / امضا» — پیش‌فرض: ۸۴</div>
+                        </div>
+                    </div>
+                    <div class="mt-3">
+                        <button type="button" class="btn btn-outline-secondary btn-sm" id="gaps-reset">
+                            <i class="bi bi-arrow-counterclockwise me-1"></i> بازگردانی مقادیر پیش‌فرض
+                        </button>
+                    </div>
+                </div>
+
+                <!-- ═══ تب: ظاهر (تم) ═══ -->
+                <div class="tab-pane fade" id="tab-theme">
+                    <div class="alert alert-info py-2 small">
+                        <i class="bi bi-info-circle me-1"></i>
+                        تم رنگی رابط کاربری را انتخاب کنید؛ بلافاصله پس از ذخیره، برای همهٔ کاربران اعمال می‌شود.
+                    </div>
+                    <div class="theme-cards">
+                        <label class="theme-card <?= $currentTheme === 'teal' ? 'selected' : '' ?>">
+                            <input type="radio" name="ui_theme" value="teal" <?= $currentTheme === 'teal' ? 'checked' : '' ?>>
+                            <span class="check-badge"><i class="bi bi-check-lg"></i></span>
+                            <div class="swatches">
+                                <span style="background:#0e6e74;"></span>
+                                <span style="background:#e7f2f3;"></span>
+                                <span style="background:#f2f8f8;"></span>
+                            </div>
+                            <div class="theme-name">مینیمال فیروزه‌ای</div>
+                            <div class="theme-desc">پیش‌فرض — روشن و آرام</div>
+                        </label>
+                        <label class="theme-card <?= $currentTheme === 'navy' ? 'selected' : '' ?>">
+                            <input type="radio" name="ui_theme" value="navy" <?= $currentTheme === 'navy' ? 'checked' : '' ?>>
+                            <span class="check-badge"><i class="bi bi-check-lg"></i></span>
+                            <div class="swatches">
+                                <span style="background:#1e4d8c;"></span>
+                                <span style="background:#e8eef7;"></span>
+                                <span style="background:#f2f6fb;"></span>
+                            </div>
+                            <div class="theme-name">کلاسیک سرمه‌ای</div>
+                            <div class="theme-desc">رسمی و اداری</div>
+                        </label>
+                        <label class="theme-card <?= $currentTheme === 'violet' ? 'selected' : '' ?>">
+                            <input type="radio" name="ui_theme" value="violet" <?= $currentTheme === 'violet' ? 'checked' : '' ?>>
+                            <span class="check-badge"><i class="bi bi-check-lg"></i></span>
+                            <div class="swatches">
+                                <span style="background:#6d4aa8;"></span>
+                                <span style="background:#efeaf8;"></span>
+                                <span style="background:#f7f4fc;"></span>
+                            </div>
+                            <div class="theme-name">مدرن یاسی</div>
+                            <div class="theme-desc">جدید و چشم‌نواز</div>
+                        </label>
+                    </div>
+                </div>
+
                 <!-- ═══ نوار ذخیره ═══ -->
                 <div class="d-flex gap-2 border-top" id="settings-save-bar">
                     <button type="submit" class="btn btn-primary btn-lg">
@@ -606,6 +731,27 @@ $validityDays = (int) ($s['letter_validity_days'] ?? 15);
     }
 
     if (form) {
+        // انتخاب تم: هایلایت کارت
+        document.querySelectorAll('.theme-card input').forEach(function (input) {
+            input.addEventListener('change', function () {
+                document.querySelectorAll('.theme-card').forEach(function (card) {
+                    card.classList.toggle('selected', card.contains(input) && input.checked);
+                });
+            });
+        });
+        // بازگردانی فاصله‌ها به پیش‌فرض
+        var gapsReset = document.getElementById('gaps-reset');
+        if (gapsReset) {
+            gapsReset.addEventListener('click', function () {
+                var defaults = { letter_gap_header: 30, letter_gap_table: 0, letter_gap_signature: 20, letter_gap_bottom: 84 };
+                Object.keys(defaults).forEach(function (name) {
+                    var el = form.querySelector('[name="' + name + '"]');
+                    if (el) el.value = defaults[name];
+                });
+                updatePreview();
+            });
+        }
+
         form.addEventListener('input', updatePreview);
         form.addEventListener('change', updatePreview);
     }

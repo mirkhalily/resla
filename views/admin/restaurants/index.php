@@ -10,12 +10,16 @@ $hasSort = !empty($_GET['sort']) || !empty($_GET['dir']);
             <span class="badge bg-secondary ms-2"><?= fa_digits($result['total']) ?></span>
         </span>
         <div class="d-flex gap-2">
-            <a href="/admin/restaurants/import" class="btn btn-sm btn-outline-secondary">
-                <i class="bi bi-upload me-1"></i> ایمپورت
-            </a>
-            <a href="/admin/restaurants/create" class="btn btn-sm btn-primary">
-                <i class="bi bi-plus-lg me-1"></i> افزودن
-            </a>
+            <?php if (\App\Auth::can('restaurants.import')): ?>
+                <a href="/admin/restaurants/import" class="btn btn-sm btn-outline-secondary">
+                    <i class="bi bi-upload me-1"></i> ایمپورت
+                </a>
+            <?php endif; ?>
+            <?php if (\App\Auth::can('restaurants.manage')): ?>
+                <a href="/admin/restaurants/create" class="btn btn-sm btn-primary">
+                    <i class="bi bi-plus-lg me-1"></i> افزودن
+                </a>
+            <?php endif; ?>
         </div>
     </div>
 
@@ -89,17 +93,19 @@ $hasSort = !empty($_GET['sort']) || !empty($_GET['dir']);
                                        class="btn btn-sm btn-outline-success" title="معرفی شده‌ها">
                                         <i class="bi bi-person-lines-fill me-1"></i> معرفی شده‌ها
                                     </a>
-                                    <a href="/admin/restaurants/<?= (int) $r['id'] ?>/edit"
-                                       class="btn btn-sm btn-outline-primary">
-                                        <i class="bi bi-pencil"></i>
-                                    </a>
-                                    <form method="POST" action="/admin/restaurants/<?= (int) $r['id'] ?>/delete"
-                                          class="d-inline" onsubmit="return confirm('حذف شود؟')">
-                                        <?= csrf_field() ?>
-                                        <button class="btn btn-sm btn-outline-danger">
-                                            <i class="bi bi-x-lg"></i>
-                                        </button>
-                                    </form>
+                                    <?php if (\App\Auth::can('restaurants.manage')): ?>
+                                        <a href="/admin/restaurants/<?= (int) $r['id'] ?>/edit"
+                                           class="btn btn-sm btn-outline-primary">
+                                            <i class="bi bi-pencil"></i>
+                                        </a>
+                                        <form method="POST" action="/admin/restaurants/<?= (int) $r['id'] ?>/delete"
+                                              class="d-inline" onsubmit="return confirm('حذف شود؟')">
+                                            <?= csrf_field() ?>
+                                            <button class="btn btn-sm btn-outline-danger">
+                                                <i class="bi bi-x-lg"></i>
+                                            </button>
+                                        </form>
+                                    <?php endif; ?>
                                 </td>
                             </tr>
                         <?php endforeach; ?>

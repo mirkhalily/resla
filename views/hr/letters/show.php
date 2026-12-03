@@ -69,9 +69,11 @@ $hasConsumption = !empty($letter['has_consumption']);
         <?php endif; ?>
     </div>
     <div class="card-footer d-flex gap-2 flex-wrap">
-        <a href="/hr/letters/<?= (int) $letter['id'] ?>/print" target="_blank" class="btn btn-primary btn-sm">
-            <i class="bi bi-printer me-1"></i> چاپ
-        </a>
+        <?php if (\App\Auth::can('letters.print')): ?>
+            <a href="/hr/letters/<?= (int) $letter['id'] ?>/print" target="_blank" class="btn btn-primary btn-sm">
+                <i class="bi bi-printer me-1"></i> چاپ
+            </a>
+        <?php endif; ?>
 
         <?php if (\App\Auth::can('letters.edit')): ?>
             <a href="/hr/letters/<?= (int) $letter['id'] ?>/admin-edit" class="btn btn-outline-primary btn-sm">
@@ -81,7 +83,7 @@ $hasConsumption = !empty($letter['has_consumption']);
 
         <a href="/hr/letters" class="btn btn-outline-secondary btn-sm">بازگشت</a>
 
-        <?php if ($letter['status'] !== 'canceled'): ?>
+        <?php if ($letter['status'] !== 'canceled' && \App\Auth::can('letters.edit')): ?>
             <form method="POST" action="/hr/letters/<?= (int) $letter['id'] ?>/cancel" class="d-flex gap-2"
                   onsubmit="return confirm('ابطال شود؟')">
                 <?= csrf_field() ?>

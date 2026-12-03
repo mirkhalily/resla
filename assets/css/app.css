@@ -18,6 +18,34 @@
     font-display: swap;
 }
 
+/* ═══════════════════════════════════════════════════════ */
+/* تم‌های رابط کاربری — با data/کلاس روی body انتخاب می‌شوند   */
+/* ═══════════════════════════════════════════════════════ */
+
+/* پیش‌فرض: مینیمال فیروزه‌ای (Deep Teal) */
+body.theme-teal {
+    --accent:        #0e6e74;
+    --accent-dark:   #0b585d;
+    --accent-soft:   #e7f2f3;
+    --accent-softer: #f2f8f8;
+}
+
+/* کلاسیک سرمه‌ای (Classic Navy) */
+body.theme-navy {
+    --accent:        #1e4d8c;
+    --accent-dark:   #173c6e;
+    --accent-soft:   #e8eef7;
+    --accent-softer: #f2f6fb;
+}
+
+/* مدرن یاسی (Modern Violet) */
+body.theme-violet {
+    --accent:        #6d4aa8;
+    --accent-dark:   #593a89;
+    --accent-soft:   #efeaf8;
+    --accent-softer: #f7f4fc;
+}
+
 :root {
     --bs-font-sans-serif: 'Vazirmatn', system-ui, -apple-system, sans-serif;
     --sidebar-width: 250px;
@@ -230,7 +258,7 @@ body {
 
 /* ═══════════ نشان‌های وضعیت ═══════════ */
 .badge { border-radius: 999px; padding: 5px 12px; font-weight: 500; }
-.badge-status-issued    { background: #e7f2f3; color: #0e6e74; }
+.badge-status-issued    { background: var(--accent-soft); color: var(--accent); }
 .badge-status-printed   { background: #e7f6ee; color: #0d7a4d; }
 .badge-status-canceled  { background: #f1f3f6; color: #6b7280; }
 .badge-status-pending   { background: #fdf3e2; color: #b45309; }

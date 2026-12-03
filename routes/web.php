@@ -132,11 +132,6 @@ $router->get('/admin/settings/letter-preview', [SettingController::class, 'lette
 // ═══════════════════════════════════════════════════════
 $router->get('/admin/audit', [AuditController::class, 'index'], ['auth','can:audit.view']);
 
-$router->get('/admin/tools',            [ToolsController::class, 'index'],          ['auth','admin']);
-$router->get('/admin/tools/backup',     [ToolsController::class, 'downloadBackup'], ['auth','admin']);
-$router->get('/admin/tools/log/{file}', [ToolsController::class, 'viewLog'],        ['auth','admin']);
-$router->post('/admin/tools/cleanup',   [ToolsController::class, 'cleanup'],        ['auth','admin']);
-
 // ═══════════════════════════════════════════════════════
 // جستجوی کارمند
 // ═══════════════════════════════════════════════════════
@@ -167,6 +162,7 @@ $router->get('/hr/consumptions/search-unused',  [ConsumptionController::class, '
 $router->post('/hr/consumptions',               [ConsumptionController::class, 'store'],         ['auth','can:consumptions.edit']);
 $router->post('/hr/consumptions/{id}/confirm',  [ConsumptionController::class, 'confirm'],       ['auth','can:consumptions.edit']);
 $router->post('/hr/consumptions/{id}/reject',   [ConsumptionController::class, 'reject'],        ['auth','can:consumptions.edit']);
+$router->post('/hr/consumptions/{id}/delete',   [ConsumptionController::class, 'destroy'],       ['auth','can:consumptions.delete']);
 
 // ═══════════════════════════════════════════════════════
 // مالی

@@ -12,9 +12,11 @@ $hasSort = !empty($_GET['sort']) || !empty($_GET['dir']);
             <i class="bi bi-cash-coin me-1"></i> دسته‌های مالی
             <span class="badge bg-secondary ms-2"><?= fa_digits($result['total']) ?></span>
         </span>
+        <?php if (\App\Auth::can('finance.create')): ?>
         <a href="/finance/batches/preview" class="btn btn-sm btn-success">
             <i class="bi bi-plus-lg me-1"></i> ساخت دسته جدید
         </a>
+        <?php endif; ?>
     </div>
 
     <div class="card-body">

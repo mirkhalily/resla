@@ -343,6 +343,20 @@ $restaurantPhone   = fa_digits($letter['restaurant_phone'] ?? '');
             }
         }
     </style>
+
+    <?php
+    // ═══ فاصله‌گذاری قابل تنظیم (تنظیمات ← تب فاصله‌گذاری چاپ) ═══
+    $gapHeader    = max(0, min(300, (int) ($settings['letter_gap_header'] ?? 30)));
+    $gapTable     = max(0, min(300, (int) ($settings['letter_gap_table'] ?? 0)));
+    $gapSignature = max(0, min(300, (int) ($settings['letter_gap_signature'] ?? 20)));
+    $gapBottom    = max(0, min(300, (int) ($settings['letter_gap_bottom'] ?? 84)));
+    ?>
+    <style>
+        .letter-header  { margin-bottom: <?= $gapHeader ?>px; }
+        .notes-section  { margin-top: <?= $gapTable ?>px; }
+        .signature-block{ margin-top: <?= $gapSignature ?>px; }
+        .bottom-table   { margin-top: <?= $gapBottom ?>px; }
+    </style>
 </head>
 <body>
 

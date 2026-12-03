@@ -47,6 +47,13 @@ class Setting extends BaseModel
             // ⚡ تنظیمات مدت اعتبار
             'letter_validity_enabled' => true,
             'letter_validity_days'    => 15,
+            // ⚡ فاصله‌گذاری چاپ نامه (پیکسل)
+            'letter_gap_header'       => 30,
+            'letter_gap_table'        => 0,
+            'letter_gap_signature'    => 20,
+            'letter_gap_bottom'       => 84,
+            // ⚡ تم رابط کاربری
+            'ui_theme'                => 'teal',
         ];
     }
 
@@ -64,6 +71,10 @@ class Setting extends BaseModel
             'letter_footer_website', 'letter_footer_email',
             // ⚡ تنظیمات مدت اعتبار
             'letter_validity_enabled', 'letter_validity_days',
+            // ⚡ فاصله‌گذاری چاپ نامه + تم
+            'letter_gap_header', 'letter_gap_table',
+            'letter_gap_signature', 'letter_gap_bottom',
+            'ui_theme',
         ];
 
         $filtered = array_intersect_key($data, array_flip($allowed));

@@ -94,7 +94,22 @@ class SettingController
             }
         }
 
+        // ⚡ تم رابط کاربری + فاصله‌گذاری چاپ نامه
+        $uiTheme = (string) ($_POST['ui_theme'] ?? 'teal');
+        if (!in_array($uiTheme, ['teal', 'navy', 'violet'], true)) {
+            $uiTheme = 'teal';
+        }
+        $gap = static function (string $key, int $default): int {
+            $v = (int) ($_POST[$key] ?? $default);
+            return max(0, min(300, $v));
+        };
+
         $updateData = [
+            'ui_theme'                  => $uiTheme,
+            'letter_gap_header'         => $gap('letter_gap_header', 30),
+            'letter_gap_table'          => $gap('letter_gap_table', 0),
+            'letter_gap_signature'      => $gap('letter_gap_signature', 20),
+            'letter_gap_bottom'         => $gap('letter_gap_bottom', 84),
             'university_name'           => trim($data['university_name']),
             'letterhead_text'           => trim((string) ($data['letterhead_text'] ?? '')) ?: null,
             'letter_serial_prefix'      => trim((string) ($data['letter_serial_prefix'] ?? '')),
@@ -163,6 +178,10 @@ class SettingController
             'letter_validity_enabled' => (int) $g('letter_validity_enabled', 1),
             'letter_validity_days'    => (int) $g('letter_validity_days', 15),
             'letter_logo_path'        => $stored['letter_logo_path'] ?? null,
+            'letter_gap_header'       => max(0, min(300, (int) $g('letter_gap_header', 30))),
+            'letter_gap_table'        => max(0, min(300, (int) $g('letter_gap_table', 0))),
+            'letter_gap_signature'    => max(0, min(300, (int) $g('letter_gap_signature', 20))),
+            'letter_gap_bottom'       => max(0, min(300, (int) $g('letter_gap_bottom', 84))),
         ];
 
         $sampleAmount = (int) ($active['amount_per_person'] ?? $stored['default_amount_per_person'] ?? 100000);

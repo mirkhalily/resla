@@ -7,6 +7,7 @@
 return [
     // ---------- عمومی ----------
     'app_name'       => 'سامانه معرفی نامه دانشگاه',
+    'app_version'    => '1.3.0',
     'app_url'  => ((isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on') ? "https" : "http") 
                   . "://" . ($_SERVER['HTTP_HOST'] ?? 'localhost'),    'timezone'       => 'Asia/Tehran',
     'locale'         => 'fa',

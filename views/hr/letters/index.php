@@ -52,10 +52,12 @@
                                     <?php if ($l['has_consumption']): ?>
                                         <span class="badge bg-success">ثبت شده</span>
                                     <?php elseif ($l['status'] !== 'canceled'): ?>
-                                        <a href="/hr/consumptions/create?letter_id=<?= (int) $l['id'] ?>"
-                                           class="btn btn-sm btn-outline-success">
-                                            <i class="bi bi-plus-circle me-1"></i> ثبت استفاده
-                                        </a>
+                                        <?php if (\App\Auth::can('consumptions.edit')): ?>
+                                            <a href="/hr/consumptions/create?letter_id=<?= (int) $l['id'] ?>"
+                                               class="btn btn-sm btn-outline-success">
+                                                <i class="bi bi-plus-circle me-1"></i> ثبت استفاده
+                                            </a>
+                                        <?php endif; ?>
                                     <?php else: ?>
                                         <span class="text-muted small">—</span>
                                     <?php endif; ?>
