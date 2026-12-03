@@ -16,6 +16,14 @@ if (!in_array($__theme, ['teal', 'navy', 'violet'], true)) { $__theme = 'teal'; 
     <link href="/assets/css/bootstrap-icons.css?v=<?= $__v ?>" rel="stylesheet">
     <link href="/assets/css/persian-datepicker.css?v=<?= $__v ?>" rel="stylesheet">
     <link href="/assets/css/app.css?v=<?= $__v ?>" rel="stylesheet">
+    <script>
+        // بازیابی وضعیت منوی کناری قبل از رندر (جلوگیری از پرش)
+        try {
+            if (localStorage.getItem('resla-sidebar') === '1' && window.innerWidth > 768) {
+                document.documentElement.classList.add('sidebar-collapsed');
+            }
+        } catch (e) { }
+    </script>
     <style>
         /* ═══ ساختار برای چسبیدن footer به پایین ═══ */
         html, body {

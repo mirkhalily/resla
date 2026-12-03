@@ -4,7 +4,7 @@ $roleLabels = ['admin'=>'مدیر سیستم','hr'=>'کارگزینی','finance'
 ?>
 <div class="topbar">
     <div class="d-flex align-items-center gap-3">
-        <button class="btn btn-sm btn-outline-secondary d-md-none sidebar-toggle">
+        <button class="btn btn-sm btn-outline-secondary sidebar-toggle" type="button" title="باز/بسته کردن منو">
             <i class="bi bi-list"></i>
         </button>
         <h6 class="m-0 text-secondary"><?= e($title ?? 'داشبورد') ?></h6>

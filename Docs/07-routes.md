@@ -11,7 +11,7 @@ POST /logout             → AuthController@logout         [auth]
 GET  /2fa/challenge      → TwoFactorController@challenge   [guest]
 POST /2fa/challenge      → TwoFactorController@verifyLogin [guest]
 
-GET  /                   → DashboardController@redirect   [auth]
+GET  /                   → HomeController@index          []
 GET  /dashboard          → DashboardController@index      [auth]
 ```
 

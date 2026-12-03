@@ -2,7 +2,16 @@
 $(function () {
     // ---------- Sidebar toggle (mobile) ----------
     $(document).on('click', '.sidebar-toggle', function () {
-        $('.sidebar').toggleClass('open');
+        if (window.innerWidth <= 768) {
+            // موبایل: کشویی
+            $('.sidebar').toggleClass('open');
+        } else {
+            // دسکتاپ: جمع‌شدن منو به حالت آیکونی (با ذخیره در localStorage)
+            $('html').toggleClass('sidebar-collapsed');
+            try {
+                localStorage.setItem('resla-sidebar', $('html').hasClass('sidebar-collapsed') ? '1' : '0');
+            } catch (e) { }
+        }
     });
 
     // ---------- AJAX setup ----------

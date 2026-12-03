@@ -6,6 +6,7 @@
 
 use App\Controllers\AuthController;
 use App\Controllers\DashboardController;
+use App\Controllers\HomeController;
 use App\Controllers\ProfileController;
 use App\Controllers\TwoFactorController;
 use App\Controllers\Admin\EmployeeController;
@@ -39,7 +40,7 @@ $router->post('/2fa/challenge', [TwoFactorController::class, 'verifyLogin'], ['g
 // ═══════════════════════════════════════════════════════
 // داشبورد
 // ═══════════════════════════════════════════════════════
-$router->get('/',          [DashboardController::class, 'redirect'], ['auth']);
+$router->get('/',          [HomeController::class, 'index']); // عمومی — لیست رستوران‌ها (واردشده → داشبورد)
 $router->get('/dashboard', [DashboardController::class, 'index'],    ['auth']);
 $router->get('/help',       [\App\Controllers\HelpController::class, 'index'], ['auth']);
 
