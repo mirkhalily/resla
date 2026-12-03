@@ -14,6 +14,9 @@ $settings = \App\Models\Setting::get();
     <a href="/dashboard" class="<?= $is('/dashboard') ?: $is('/') ?>">
         <i class="bi bi-speedometer2"></i> داشبورد
     </a>
+    <a href="/help" class="<?= $is('/help') ?>">
+        <i class="bi bi-question-circle"></i> راهنما
+    </a>
 
     <?php if ($u && \App\Auth::can('employees.view')): ?>
         <div class="section-title">کارگزینی</div>

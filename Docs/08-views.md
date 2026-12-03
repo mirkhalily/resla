@@ -40,6 +40,8 @@ views/
 ├── profile/
 ├── letters/
 │   └── referral.php
+├── help/
+│   └── index.php         ◄ راهنمای تصویری استفاده (منوی راهنما)
 └── errors/
     ├── 403.php
     ├── 404.php

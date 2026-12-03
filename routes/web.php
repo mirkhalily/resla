@@ -40,7 +40,8 @@ $router->post('/2fa/challenge', [TwoFactorController::class, 'verifyLogin'], ['g
 // داشبورد
 // ═══════════════════════════════════════════════════════
 $router->get('/',          [DashboardController::class, 'redirect'], ['auth']);
-$router->get('/dashboard', [DashboardController::class, 'index'],    ['auth']);
+$router->get('/dashboard', [DashboardController::class, 'index'],    ['auth']);
+$router->get('/help',       [\App\Controllers\HelpController::class, 'index'], ['auth']);
 
 // ═══════════════════════════════════════════════════════
 // پروفایل کاربر (تغییر رمز، 2FA)

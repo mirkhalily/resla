@@ -3,14 +3,13 @@ $u = \App\Auth::user();
 $statusLabels = ['issued' => 'صادر شده', 'printed' => 'چاپ شده', 'canceled' => 'ابطال شده'];
 ?>
 
-<!-- ═══════════ خوش‌آمدگویی ═══════════ -->
-<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
-    <div>
-        <h5 class="mb-1 fw-bold">سلام، <?= e($u['full_name'] ?? $u['username']) ?></h5>
-        <div class="text-muted small">
-            <i class="bi bi-calendar3 me-1"></i>
-            <?= e(\App\JalaliDate::today('l Y/m/d')) ?>
-        </div>
+<!-- ═══════════ سربرگ جمع‌وجور ═══════════ -->
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+    <div class="d-flex align-items-center gap-2">
+        <h6 class="mb-0 fw-bold">سلام، <?= e($u['full_name'] ?? $u['username']) ?></h6>
+        <span class="text-muted small">
+            <i class="bi bi-calendar3 me-1"></i><?= e(\App\JalaliDate::today('l Y/m/d')) ?>
+        </span>
     </div>
     <?php if (\App\Auth::can('letters.issue')): ?>
         <a href="/hr/letters/create" class="btn btn-primary btn-sm">
@@ -19,121 +18,69 @@ $statusLabels = ['issued' => 'صادر شده', 'printed' => 'چاپ شده', 'c
     <?php endif; ?>
 </div>
 
-<!-- ═══════════ ردیف ۱: ۶ آمار اصلی ═══════════ -->
-<div class="row g-3">
-    <div class="col-md-4 col-6">
-        <div class="stat-card">
-            <div class="d-flex justify-content-between align-items-start">
-                <div>
-                    <div class="label">کارکنان فعال</div>
-                    <div class="num"><?= money($stats['employees']) ?></div>
-                </div>
-                <div class="stat-icon"><i class="bi bi-people-fill"></i></div>
-            </div>
+<!-- ═══════════ کارت‌های مربعی آمار ═══════════ -->
+<div class="row g-2">
+    <?php
+    $kpis = [
+        ['label' => 'کارکنان فعال',      'value' => $stats['employees'],        'icon' => 'bi-people-fill',      'sub' => ''],
+        ['label' => 'صادره در دوره',     'value' => $stats['letters_in_period'], 'icon' => 'bi-file-earmark-text-fill', 'sub' => $activePeriod['title'] ?? ''],
+        ['label' => 'استفاده‌شده',        'value' => $stats['used_letters'],      'icon' => 'bi-receipt',          'sub' => ''],
+        ['label' => 'دستهٔ پیش‌نویس',    'value' => $stats['draft_batches'],     'icon' => 'bi-hourglass-split',  'sub' => ''],
+        ['label' => 'ارسال‌شده به مالی',  'value' => $stats['sent_to_finance'],   'icon' => 'bi-send-check',       'sub' => ''],
+        ['label' => 'کاربران فعال',      'value' => $stats['users'],             'icon' => 'bi-person-badge',     'sub' => ''],
+    ];
+    foreach ($kpis as $k):
+    ?>
+    <div class="col-4 col-lg-2">
+        <div class="stat-card stat-card--sq">
+            <div class="stat-icon"><i class="bi <?= e($k['icon']) ?>"></i></div>
+            <div class="num"><?= money($k['value']) ?></div>
+            <div class="label"><?= e($k['label']) ?></div>
+            <?php if ($k['sub'] !== ''): ?>
+                <div class="sub" title="<?= e($k['sub']) ?>"><?= e(mb_strimwidth($k['sub'], 0, 18, '…')) ?></div>
+            <?php endif; ?>
         </div>
     </div>
-    <div class="col-md-4 col-6">
-        <div class="stat-card">
-            <div class="d-flex justify-content-between align-items-start">
-                <div>
-                    <div class="label">صادره در دوره</div>
-                    <div class="num"><?= money($stats['letters_in_period']) ?></div>
-                    <?php if ($activePeriod): ?>
-                        <div class="small text-muted" style="font-size:10px;"><?= e($activePeriod['title']) ?></div>
-                    <?php endif; ?>
-                </div>
-                <div class="stat-icon"><i class="bi bi-file-earmark-text-fill"></i></div>
-            </div>
-        </div>
-    </div>
-    <div class="col-md-4 col-6">
-        <div class="stat-card">
-            <div class="d-flex justify-content-between align-items-start">
-                <div>
-                    <div class="label">نامه‌های استفاده‌شده</div>
-                    <div class="num"><?= money($stats['used_letters']) ?></div>
-                </div>
-                <div class="stat-icon"><i class="bi bi-receipt"></i></div>
-            </div>
-        </div>
-    </div>
-    <div class="col-md-4 col-6">
-        <div class="stat-card">
-            <div class="d-flex justify-content-between align-items-start">
-                <div>
-                    <div class="label">دسته‌های پیش‌نویس</div>
-                    <div class="num"><?= money($stats['draft_batches']) ?></div>
-                </div>
-                <div class="stat-icon"><i class="bi bi-hourglass-split"></i></div>
-            </div>
-        </div>
-    </div>
-    <div class="col-md-4 col-6">
-        <div class="stat-card">
-            <div class="d-flex justify-content-between align-items-start">
-                <div>
-                    <div class="label">ارسال‌شده به مالی</div>
-                    <div class="num"><?= money($stats['sent_to_finance']) ?></div>
-                </div>
-                <div class="stat-icon"><i class="bi bi-send-check"></i></div>
-            </div>
-        </div>
-    </div>
-    <div class="col-md-4 col-6">
-        <div class="stat-card">
-            <div class="d-flex justify-content-between align-items-start">
-                <div>
-                    <div class="label">کاربران فعال</div>
-                    <div class="num"><?= money($stats['users']) ?></div>
-                </div>
-                <div class="stat-icon"><i class="bi bi-person-badge"></i></div>
-            </div>
-        </div>
-    </div>
+    <?php endforeach; ?>
 </div>
 
-<!-- ═══════════ ردیف ۲: دورهٔ فعال + در انتظار اقدام ═══════════ -->
-<div class="row g-3 mt-1">
-    <div class="col-lg-8">
+<!-- ═══════════ دورهٔ فعال + در انتظار اقدام ═══════════ -->
+<div class="row g-2 mt-0">
+    <div class="col-lg-7">
         <div class="card h-100">
-            <div class="card-header d-flex justify-content-between align-items-center">
+            <div class="card-header py-2 d-flex justify-content-between align-items-center">
                 <span><i class="bi bi-calendar3 me-1"></i> دورهٔ فعال</span>
                 <?php if ($activePeriod && \App\Auth::can('periods.manage')): ?>
-                    <a href="/admin/settings#tab-periods" class="btn btn-sm btn-soft">مدیریت دوره‌ها</a>
+                    <a href="/admin/settings#tab-periods" class="btn btn-sm btn-soft py-0">مدیریت دوره‌ها</a>
                 <?php endif; ?>
             </div>
-            <div class="card-body">
+            <div class="card-body py-2">
                 <?php if (!$activePeriod): ?>
-                    <div class="text-center text-muted py-4">
-                        <i class="bi bi-calendar-x" style="font-size:30px;"></i>
-                        <div class="mt-2">دورهٔ فعالی تعریف نشده است؛ برای صدور معرفی‌نامه ابتدا یک دوره ایجاد کنید.</div>
+                    <div class="text-muted small py-2 text-center">
+                        <i class="bi bi-calendar-x me-1"></i>
+                        دورهٔ فعالی تعریف نشده است؛ برای صدور معرفی‌نامه ابتدا یک دوره ایجاد کنید.
                     </div>
                 <?php else: ?>
-                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-3">
-                        <div>
-                            <div class="fw-bold" style="font-size:16px;"><?= e($activePeriod['title']) ?></div>
-                            <div class="text-muted small mt-1">
-                                <i class="bi bi-calendar-range me-1"></i>
-                                <?= e(jdate($activePeriod['start_date'], 'Y/m/d')) ?>
-                                تا
-                                <?= e(jdate($activePeriod['end_date'], 'Y/m/d')) ?>
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+                        <div class="small">
+                            <span class="fw-bold" style="font-size:13px;"><?= e($activePeriod['title']) ?></span>
+                            <span class="text-muted">
+                                &nbsp;·&nbsp; <?= e(jdate($activePeriod['start_date'], 'Y/m/d')) ?>
+                                تا <?= e(jdate($activePeriod['end_date'], 'Y/m/d')) ?>
                                 &nbsp;·&nbsp; نرخ هر نفر: <?= money($activePeriod['amount_per_person']) ?> ریال
-                            </div>
+                            </span>
                         </div>
                         <div class="text-end">
-                            <div class="fw-bold" style="font-size:22px; color:var(--accent);">
+                            <span class="fw-bold" style="font-size:18px; color:var(--accent);">
                                 <?= fa_digits($periodInfo['days_left'] ?? 0) ?>
-                            </div>
-                            <div class="text-muted small">روز باقی‌مانده</div>
+                            </span>
+                            <span class="text-muted small"> روز باقی‌مانده</span>
                         </div>
                     </div>
-                    <div class="progress progress-accent" style="height:8px;">
-                        <div class="progress-bar" role="progressbar"
-                             style="width: <?= (int) ($periodInfo['percent'] ?? 0) ?>%;"
-                             aria-valuenow="<?= (int) ($periodInfo['percent'] ?? 0) ?>"
-                             aria-valuemin="0" aria-valuemax="100"></div>
+                    <div class="progress progress-accent" style="height:6px;">
+                        <div class="progress-bar" style="width: <?= (int) ($periodInfo['percent'] ?? 0) ?>%;"></div>
                     </div>
-                    <div class="d-flex justify-content-between text-muted small mt-2">
+                    <div class="d-flex justify-content-between text-muted mt-1" style="font-size:10px;">
                         <span><?= fa_digits($periodInfo['days_total'] ?? 0) ?> روز کل دوره</span>
                         <span><?= fa_digits($periodInfo['percent'] ?? 0) ?>٪ سپری‌شده</span>
                     </div>
@@ -142,43 +89,25 @@ $statusLabels = ['issued' => 'صادر شده', 'printed' => 'چاپ شده', 'c
         </div>
     </div>
 
-    <div class="col-lg-4">
+    <div class="col-lg-5">
         <div class="card h-100">
-            <div class="card-header"><i class="bi bi-exclamation-circle me-1"></i> در انتظار اقدام</div>
+            <div class="card-header py-2"><i class="bi bi-exclamation-circle me-1"></i> در انتظار اقدام</div>
             <div class="card-body p-0">
                 <div class="list-group list-group-flush">
-                    <a href="/reports/pending-finance"
-                       class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
-                        <span>
-                            <i class="bi bi-cash-stack me-2 text-muted"></i>
-                            مصرف‌های در انتظار ارسال به مالی
-                        </span>
-                        <span class="badge bg-light text-dark border">
-                            <?= fa_digits($pendingFinance['count']) ?>
-                        </span>
+                    <a href="/reports/pending-finance" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center py-2">
+                        <span><i class="bi bi-cash-stack me-2 text-muted"></i> مصرف‌های در انتظار ارسال به مالی</span>
+                        <span class="badge bg-light text-dark border"><?= fa_digits($pendingFinance['count']) ?></span>
                     </a>
-                    <a href="/finance/batches"
-                       class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
-                        <span>
-                            <i class="bi bi-folder2-open me-2 text-muted"></i>
-                            دسته‌های مالی پیش‌نویس
-                        </span>
-                        <span class="badge bg-light text-dark border">
-                            <?= fa_digits($stats['draft_batches']) ?>
-                        </span>
+                    <a href="/finance/batches" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center py-2">
+                        <span><i class="bi bi-folder2-open me-2 text-muted"></i> دسته‌های مالی پیش‌نویس</span>
+                        <span class="badge bg-light text-dark border"><?= fa_digits($stats['draft_batches']) ?></span>
                     </a>
-                    <a href="/reports/missing-letters"
-                       class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
-                        <span>
-                            <i class="bi bi-envelope-exclamation me-2 text-muted"></i>
-                            نامه‌های بدون مصرف (دورهٔ فعال)
-                        </span>
-                        <span class="badge bg-light text-dark border">
-                            <?= fa_digits($unusedLetters) ?>
-                        </span>
+                    <a href="/reports/missing-letters" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center py-2">
+                        <span><i class="bi bi-envelope-exclamation me-2 text-muted"></i> نامه‌های بدون مصرف (دورهٔ فعال)</span>
+                        <span class="badge bg-light text-dark border"><?= fa_digits($unusedLetters) ?></span>
                     </a>
                 </div>
-                <div class="p-3 text-muted small border-top">
+                <div class="px-3 py-2 text-muted small border-top">
                     مبلغ در انتظار ارسال:
                     <strong class="text-dark"><?= money($pendingFinance['amount']) ?></strong> ریال
                 </div>
@@ -187,47 +116,47 @@ $statusLabels = ['issued' => 'صادر شده', 'printed' => 'چاپ شده', 'c
     </div>
 </div>
 
-<!-- ═══════════ نمودارها ═══════════ -->
-<div class="row g-3 mt-1">
-    <div class="col-md-6">
+<!-- ═══════════ نمودارها (کوچک و زیبا) ═══════════ -->
+<div class="row g-2 mt-0">
+    <div class="col-6 col-xl-3">
         <div class="card">
-            <div class="card-header"><i class="bi bi-graph-up me-1"></i> نامه‌های صادرشده (۶ ماه)</div>
-            <div class="card-body"><canvas id="chart-letters" height="200"></canvas></div>
+            <div class="card-header py-2"><i class="bi bi-graph-up me-1"></i> صدور نامه (۶ ماه)</div>
+            <div class="card-body p-2"><canvas id="chart-letters" style="height:165px;"></canvas></div>
         </div>
     </div>
-    <div class="col-md-6">
+    <div class="col-6 col-xl-3">
         <div class="card">
-            <div class="card-header"><i class="bi bi-cash-coin me-1"></i> مبلغ مصرف تأییدشده (۶ ماه)</div>
-            <div class="card-body"><canvas id="chart-amounts" height="200"></canvas></div>
+            <div class="card-header py-2"><i class="bi bi-cash-coin me-1"></i> مبلغ مصرف (۶ ماه)</div>
+            <div class="card-body p-2"><canvas id="chart-amounts" style="height:165px;"></canvas></div>
         </div>
     </div>
-    <div class="col-md-5">
+    <div class="col-6 col-xl-3">
         <div class="card">
-            <div class="card-header"><i class="bi bi-pie-chart me-1"></i> وضعیت دسته‌های مالی</div>
-            <div class="card-body"><canvas id="chart-batches" height="200"></canvas></div>
+            <div class="card-header py-2"><i class="bi bi-pie-chart me-1"></i> وضعیت دسته‌های مالی</div>
+            <div class="card-body p-2"><canvas id="chart-batches" style="height:165px;"></canvas></div>
         </div>
     </div>
-    <div class="col-md-7">
+    <div class="col-6 col-xl-3">
         <div class="card">
-            <div class="card-header"><i class="bi bi-shop me-1"></i> ۵ رستوران برتر (مبلغ)</div>
-            <div class="card-body"><canvas id="chart-restaurants" height="200"></canvas></div>
+            <div class="card-header py-2"><i class="bi bi-shop me-1"></i> رستوران‌ها — صادرشده / استفاده‌شده</div>
+            <div class="card-body p-2"><canvas id="chart-restaurants" style="height:165px;"></canvas></div>
         </div>
     </div>
 </div>
 
-<!-- ═══════════ آخرین معرفی‌نامه‌ها + دسترسی سریع ═══════════ -->
-<div class="row g-3 mt-1">
+<!-- ═══════════ آخرین نامه‌ها + دسترسی سریع ═══════════ -->
+<div class="row g-2 mt-0">
     <div class="col-lg-8">
         <div class="card h-100">
-            <div class="card-header d-flex justify-content-between align-items-center">
+            <div class="card-header py-2 d-flex justify-content-between align-items-center">
                 <span><i class="bi bi-clock-history me-1"></i> آخرین معرفی‌نامه‌ها</span>
                 <?php if (\App\Auth::can('letters.view')): ?>
-                    <a href="/hr/letters" class="btn btn-sm btn-soft">مشاهدهٔ همه</a>
+                    <a href="/hr/letters" class="btn btn-sm btn-soft py-0">مشاهدهٔ همه</a>
                 <?php endif; ?>
             </div>
             <div class="card-body p-0">
                 <div class="table-responsive">
-                    <table class="table table-hover mb-0">
+                    <table class="table table-sm table-hover mb-0">
                         <thead>
                             <tr>
                                 <th>شماره نامه</th>
@@ -235,15 +164,13 @@ $statusLabels = ['issued' => 'صادر شده', 'printed' => 'چاپ شده', 'c
                                 <th>رستوران</th>
                                 <th>مبلغ</th>
                                 <th>وضعیت</th>
-                                <th>تاریخ صدور</th>
+                                <th>تاریخ</th>
                             </tr>
                         </thead>
                         <tbody>
                             <?php if (empty($recentLetters)): ?>
                                 <tr>
-                                    <td colspan="6" class="text-center text-muted py-4">
-                                        هنوز معرفی‌نامه‌ای صادر نشده است.
-                                    </td>
+                                    <td colspan="6" class="text-center text-muted py-4">هنوز معرفی‌نامه‌ای صادر نشده است.</td>
                                 </tr>
                             <?php else: ?>
                                 <?php foreach ($recentLetters as $r): ?>
@@ -278,137 +205,196 @@ $statusLabels = ['issued' => 'صادر شده', 'printed' => 'چاپ شده', 'c
 
     <div class="col-lg-4">
         <div class="card h-100">
-            <div class="card-header"><i class="bi bi-lightning-charge me-1"></i> دسترسی سریع</div>
-            <div class="card-body d-flex flex-wrap gap-2">
+            <div class="card-header py-2"><i class="bi bi-lightning-charge me-1"></i> دسترسی سریع</div>
+            <div class="card-body d-flex flex-wrap gap-2 py-2">
                 <?php if (\App\Auth::can('employees.view')): ?>
-                    <a href="/admin/employees" class="btn btn-soft">
-                        <i class="bi bi-people me-1"></i> کارکنان
-                    </a>
+                    <a href="/admin/employees" class="btn btn-soft btn-sm"><i class="bi bi-people me-1"></i> کارکنان</a>
                 <?php endif; ?>
                 <?php if (\App\Auth::can('letters.issue')): ?>
-                    <a href="/hr/letters/create" class="btn btn-soft">
-                        <i class="bi bi-file-earmark-plus me-1"></i> صدور نامه
-                    </a>
+                    <a href="/hr/letters/create" class="btn btn-soft btn-sm"><i class="bi bi-file-earmark-plus me-1"></i> صدور نامه</a>
                 <?php endif; ?>
                 <?php if (\App\Auth::can('consumptions.edit')): ?>
-                    <a href="/hr/consumptions/create" class="btn btn-soft">
-                        <i class="bi bi-receipt me-1"></i> ثبت استفاده
-                    </a>
+                    <a href="/hr/consumptions/create" class="btn btn-soft btn-sm"><i class="bi bi-receipt me-1"></i> ثبت استفاده</a>
                 <?php endif; ?>
                 <?php if (\App\Auth::can('finance.create')): ?>
-                    <a href="/finance/batches/preview" class="btn btn-soft">
-                        <i class="bi bi-cash-coin me-1"></i> ساخت دسته مالی
-                    </a>
+                    <a href="/finance/batches/preview" class="btn btn-soft btn-sm"><i class="bi bi-cash-coin me-1"></i> ساخت دسته مالی</a>
                 <?php endif; ?>
                 <?php if (\App\Auth::can('reports.view')): ?>
-                    <a href="/reports/letters" class="btn btn-soft">
-                        <i class="bi bi-graph-up me-1"></i> گزارش‌ها
-                    </a>
+                    <a href="/reports/letters" class="btn btn-soft btn-sm"><i class="bi bi-graph-up me-1"></i> گزارش‌ها</a>
                 <?php endif; ?>
                 <?php if (\App\Auth::can('settings.edit')): ?>
-                    <a href="/admin/settings" class="btn btn-soft">
-                        <i class="bi bi-gear me-1"></i> تنظیمات
-                    </a>
+                    <a href="/admin/settings" class="btn btn-soft btn-sm"><i class="bi bi-gear me-1"></i> تنظیمات</a>
                 <?php endif; ?>
-                <?php if (\App\Auth::can('audit.view')): ?>
-                    <a href="/admin/audit" class="btn btn-soft">
-                        <i class="bi bi-journal-text me-1"></i> رویدادنگاری
-                    </a>
+                <?php if (\App\Auth::can('tools.manage')): ?>
+                    <a href="/admin/tools" class="btn btn-soft btn-sm"><i class="bi bi-tools me-1"></i> ابزارها</a>
                 <?php endif; ?>
             </div>
         </div>
     </div>
 </div>
+
 <script>
 document.addEventListener('DOMContentLoaded', function () {
     if (typeof Chart === 'undefined') {
         console.error('[Dashboard] Chart.js not loaded');
         document.querySelectorAll('canvas').forEach(function (c) {
-            c.parentNode.innerHTML = '<div class="alert alert-warning small mb-0">کتابخانه‌ی Chart.js بارگذاری نشده است.</div>';
+            c.parentNode.innerHTML = '<div class="alert alert-warning small mb-0">کتابخانهٔ Chart.js بارگذاری نشده است.</div>';
         });
         return;
     }
 
-    var C = <?= json_encode($chartData, JSON_UNESCAPED_UNICODE) ?>;
-    var fa = function (n) { return String(n).replace(/[0-9]/g, function (d) { return '۰۱۲۳۴۵۶۷۸۹'[d]; }); };
-    var faTicks = {
-        ticks: { callback: function (v) { return fa(v); }, font: { family: 'Vazirmatn' } },
-        grid: { color: '#f1f5f9' }
-    };
-    Chart.defaults.font.family = 'Vazirmatn, sans-serif';
+    var cd = <?= json_encode($chartData, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) ?>;
 
+    // ═══ زیباسازی سراسری نمودارها ═══
+    var css = getComputedStyle(document.body);
+    var accent = (css.getPropertyValue('--accent') || '#0e6e74').trim() || '#0e6e74';
+    var accentSoft = 'rgba(14,110,116,0.12)';
+    var amber = '#d97706';
+    var amberSoft = 'rgba(217,119,6,0.12)';
+    var gridColor = '#eef0f3';
+    var muted = '#8b95a3';
+
+    Chart.defaults.font.family = "'Vazirmatn', system-ui, sans-serif";
+    Chart.defaults.font.size = 10;
+    Chart.defaults.color = muted;
+
+    var tooltipDefaults = {
+        rtl: true,
+        textDirection: 'rtl',
+        backgroundColor: 'rgba(31,41,55,0.92)',
+        titleFont: { size: 10 },
+        bodyFont: { size: 10 },
+        padding: 8,
+        cornerRadius: 8,
+        displayColors: true,
+        boxWidth: 8,
+        boxHeight: 8
+    };
+
+    function moneyShort(v) {
+        v = Number(v) || 0;
+        if (Math.abs(v) >= 1e9) return (v / 1e9).toFixed(1) + ' میلیارد';
+        if (Math.abs(v) >= 1e6) return (v / 1e6).toFixed(1) + ' میلیون';
+        if (Math.abs(v) >= 1e3) return (v / 1e3).toFixed(0) + ' هزار';
+        return String(Math.round(v));
+    }
+
+    // ── نمودار ۱: صدور نامه (میله‌ای گرد) ──
     new Chart(document.getElementById('chart-letters'), {
         type: 'bar',
         data: {
-            labels: C.letters_by_month.labels,
-            datasets: [{ label: 'نامه‌ها', data: C.letters_by_month.values,
-                backgroundColor: '#0e6e74', borderRadius: 6 }]
+            labels: cd.letters_by_month.labels,
+            datasets: [{
+                data: cd.letters_by_month.values,
+                backgroundColor: accent,
+                borderRadius: 6,
+                maxBarThickness: 22
+            }]
         },
         options: {
-            responsive: true,
-            plugins: { legend: { display: false } },
-            scales: { y: faTicks, x: { grid: { display: false } } }
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false }, tooltip: tooltipDefaults },
+            scales: {
+                x: { grid: { display: false }, border: { display: false } },
+                y: { grid: { color: gridColor }, border: { display: false }, ticks: { precision: 0 } }
+            }
         }
     });
 
+    // ── نمودار ۲: مبلغ مصرف (خطی با سطح) ──
     new Chart(document.getElementById('chart-amounts'), {
         type: 'line',
         data: {
-            labels: C.amounts_by_month.labels,
-            datasets: [{ label: 'مبلغ', data: C.amounts_by_month.values,
-                borderColor: '#14808a', backgroundColor: 'rgba(20,128,138,0.10)',
-                fill: true, tension: 0.3, pointRadius: 4 }]
+            labels: cd.amounts_by_month.labels,
+            datasets: [{
+                data: cd.amounts_by_month.values,
+                borderColor: amber,
+                backgroundColor: amberSoft,
+                fill: true,
+                tension: 0.35,
+                pointRadius: 2.5,
+                pointBackgroundColor: amber,
+                borderWidth: 2
+            }]
         },
         options: {
-            responsive: true,
+            maintainAspectRatio: false,
             plugins: {
                 legend: { display: false },
-                tooltip: { callbacks: { label: function (c) {
-                    return fa(Number(c.raw).toLocaleString('en-US')) + ' ریال';
-                }}}
+                tooltip: Object.assign({}, tooltipDefaults, {
+                    callbacks: { label: function (c) { return ' ' + moneyShort(c.parsed.y) + ' ریال'; } }
+                })
             },
             scales: {
-                y: { ticks: { callback: function (v) { return fa((v/1000000).toFixed(1)) + 'M'; }, font: { family: 'Vazirmatn' } } },
-                x: { grid: { display: false } }
+                x: { grid: { display: false }, border: { display: false } },
+                y: { grid: { color: gridColor }, border: { display: false }, ticks: { callback: moneyShort } }
             }
         }
     });
 
+    // ── نمودار ۳: وضعیت دسته‌های مالی (دونات) ──
+    var batchColorMap = { 'پیش‌نویس': amber, 'ارسال شده': accent, 'ابطال': '#cbd5e1' };
     new Chart(document.getElementById('chart-batches'), {
         type: 'doughnut',
         data: {
-            labels: C.batches_by_status.labels,
-            datasets: [{ data: C.batches_by_status.values,
-                backgroundColor: ['#e8a13c', '#0e6e74', '#b3bcc7'],
-                borderWidth: 2, borderColor: '#fff' }]
+            labels: cd.batches_by_status.labels,
+            datasets: [{
+                data: cd.batches_by_status.values,
+                backgroundColor: cd.batches_by_status.labels.map(function (l) { return batchColorMap[l] || accent; }),
+                borderWidth: 0,
+                hoverOffset: 4
+            }]
         },
         options: {
-            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '64%',
             plugins: {
-                legend: { position: 'bottom' },
-                tooltip: { callbacks: { label: function (c) { return c.label + ': ' + fa(c.raw); } } }
+                legend: {
+                    position: 'bottom',
+                    labels: { usePointStyle: true, pointStyle: 'circle', boxWidth: 8, boxHeight: 8, padding: 10, font: { size: 9 } }
+                },
+                tooltip: tooltipDefaults
             }
         }
     });
 
+    // ── نمودار ۴: رستوران‌ها — صادرشده / استفاده‌شده (دو رنگ) ──
     new Chart(document.getElementById('chart-restaurants'), {
         type: 'bar',
         data: {
-            labels: C.top_restaurants.labels,
-            datasets: [{ label: 'مبلغ', data: C.top_restaurants.values,
-                backgroundColor: ['#0e6e74','#2c8b91','#5aa5aa','#8cc2c6','#b9dadd'], borderRadius: 6 }]
+            labels: cd.restaurants.labels,
+            datasets: [
+                {
+                    label: 'مبلغ صادر شده',
+                    data: cd.restaurants.issued,
+                    backgroundColor: accent,
+                    borderRadius: 4,
+                    maxBarThickness: 9
+                },
+                {
+                    label: 'مبلغ استفاده شده',
+                    data: cd.restaurants.used,
+                    backgroundColor: amber,
+                    borderRadius: 4,
+                    maxBarThickness: 9
+                }
+            ]
         },
         options: {
-            indexAxis: 'y', responsive: true,
+            indexAxis: 'y',
+            maintainAspectRatio: false,
             plugins: {
-                legend: { display: false },
-                tooltip: { callbacks: { label: function (c) {
-                    return fa(Number(c.raw).toLocaleString('en-US')) + ' ریال';
-                }}}
+                legend: {
+                    position: 'bottom',
+                    labels: { usePointStyle: true, pointStyle: 'circle', boxWidth: 8, boxHeight: 8, padding: 10, font: { size: 9 } }
+                },
+                tooltip: Object.assign({}, tooltipDefaults, {
+                    callbacks: { label: function (c) { return ' ' + c.dataset.label + ': ' + moneyShort(c.parsed.x) + ' ریال'; } }
+                })
             },
             scales: {
-                x: { ticks: { callback: function (v) { return fa((v/1000000).toFixed(1)) + 'M'; }, font: { family: 'Vazirmatn' } } },
-                y: { ticks: { font: { family: 'Vazirmatn' } } }
+                x: { grid: { color: gridColor }, border: { display: false }, ticks: { callback: moneyShort } },
+                y: { grid: { display: false }, border: { display: false }, ticks: { font: { size: 9 } } }
             }
         }
     });

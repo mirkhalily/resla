@@ -123,7 +123,7 @@ class DashboardController
             'letters_by_month'  => $this->getMonthlyStats('referral_letters', 'issue_date', 'COUNT(*)'),
             'amounts_by_month'  => $this->getMonthlyStats('consumption_records', 'visit_date', 'COALESCE(SUM(amount_used), 0)', "status = 'confirmed'"),
             'batches_by_status' => $this->getBatchesByStatus(),
-            'top_restaurants'   => $this->getTopRestaurants(),
+            'restaurants'       => $this->restaurantsIssuedVsUsed(),
         ];
 
         if (!is_dir($cacheDir)) @mkdir($cacheDir, 0775, true);
@@ -234,33 +234,44 @@ class DashboardController
         }
     }
 
-    private function getTopRestaurants(): array
+    /**
+     * ⚡ نمودار رستوران‌ها: مبلغ صادرشده در برابر مبلغ استفاده‌شده (۶ رستوران برتر)
+     */
+    private function restaurantsIssuedVsUsed(): array
     {
         try {
-            $rows = Database::select("
-                SELECT r.name,
-                       COUNT(cr.id) AS c,
-                       COALESCE(SUM(cr.amount_used), 0) AS total
-                FROM restaurants r
-                LEFT JOIN consumption_records cr
-                    ON cr.restaurant_id = r.id
-                    AND cr.deleted_at IS NULL
-                    AND cr.status = 'confirmed'
-                WHERE r.deleted_at IS NULL
-                GROUP BY r.id, r.name
-                ORDER BY total DESC, c DESC
-                LIMIT 5
-            ");
-            $labels = []; $values = [];
+            $rows = Database::select(
+                "SELECT r.name,
+                        COALESCE(SUM(rl.total_amount_snapshot) FILTER (WHERE rl.status IN ('issued','printed')), 0) AS issued,
+                        COALESCE(SUM(cr.amount_used) FILTER (WHERE cr.status = 'confirmed' AND cr.deleted_at IS NULL), 0) AS used
+                 FROM restaurants r
+                 LEFT JOIN referral_letters rl
+                        ON rl.restaurant_id = r.id AND rl.deleted_at IS NULL
+                 LEFT JOIN consumption_records cr
+                        ON cr.referral_letter_id = rl.id
+                 WHERE r.deleted_at IS NULL AND r.is_active = TRUE
+                 GROUP BY r.id, r.name
+                 ORDER BY issued DESC
+                 LIMIT 6"
+            );
+
+            $labels = [];
+            $issued = [];
+            $used   = [];
             foreach ($rows as $r) {
-                $labels[] = $r['name'];
-                $values[] = (float) $r['total'];
+                $labels[] = (string) $r['name'];
+                $issued[] = is_numeric($r['issued']) ? (float) $r['issued'] : 0;
+                $used[]   = is_numeric($r['used']) ? (float) $r['used'] : 0;
             }
-            if (empty($labels)) { $labels = ['—']; $values = [0]; }
-            return ['labels' => $labels, 'values' => $values];
+            if (empty($labels)) {
+                $labels = ['—'];
+                $issued = [0];
+                $used   = [0];
+            }
+            return ['labels' => $labels, 'issued' => $issued, 'used' => $used];
         } catch (\Throwable $e) {
-            error_log('[Dashboard] getTopRestaurants: ' . $e->getMessage());
-            return ['labels' => ['—'], 'values' => [0]];
+            error_log('[Dashboard] restaurantsIssuedVsUsed: ' . $e->getMessage());
+            return ['labels' => ['—'], 'issued' => [0], 'used' => [0]];
         }
     }
 }
